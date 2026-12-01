@@ -157,12 +157,11 @@ El panel ya no está en el sitio público. Lo entrega `panel/server.mjs`, un ser
 - Los administradores viven en la variable `ADMIN_USUARIOS` de Render. Cada línea se genera en `/alta`, que calcula todo en el navegador sin enviar la clave.
 - El sitio público muestra "Acceso administración" en el pie solo si `panelUrl` está definido en `web/config.js`.
 
-Puesta en marcha en Render:
+Puesta en marcha en Render (modo prototipo, solo correo y clave):
 
-1. Al unir el PR a `main`, Render crea el servicio `canon-del-blanco-panel` desde `render.yaml` (Blueprint). Si pide `ADMIN_USUARIOS`, se puede dejar vacío.
-2. Abrir `https://<url-del-panel>/alta`, escribir correo y clave, y agregar la clave de configuración en Google Authenticator.
-3. En Render, servicio del panel → Environment → `ADMIN_USUARIOS`: pegar la línea y guardar. El servicio se reinicia.
-4. Ingresar en `https://<url-del-panel>/ingresar`.
-5. Poner esa URL en `panelUrl` de `web/config.js` para mostrar el acceso en el pie del sitio.
+1. Servicio `canon-del-blanco-panel` → Environment → `ADMIN_USUARIOS` → escribir `correo:clave` (por ejemplo `nombre@dominio.cl:MiClaveSegura2026`) y guardar.
+2. Esperar el reinicio (1 a 2 minutos) e ingresar en `https://canon-del-blanco-panel.onrender.com/ingresar`.
+
+Con datos reales: cambiar `EXIGIR_CODIGO` a `si` y crear cada administrador en `/alta` (agrega el código de Google Authenticator).
 
 Costo: el plan gratuito suspende el panel tras 15 minutos sin uso, y el primer ingreso tarda cerca de un minuto. El plan Starter (US$7/mes) lo evita. El sitio público sigue estático y gratis. Dar de baja: borrar la línea de la persona. Cerrar todas las sesiones: regenerar `SESSION_SECRET`.

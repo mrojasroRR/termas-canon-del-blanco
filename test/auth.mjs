@@ -147,7 +147,7 @@ await t('5 intentos fallidos bloquean 15 minutos, aunque luego la clave sea corr
 });
 await t('sin administradores, la página de ingreso indica cómo crear el primero', async () => {
   const s3 = await levantar(new Map());
-  assert.match(await (await pedir(s3, '/ingresar')).text(), /Crea el primero en la página \/alta/);
+  assert.match(await (await pedir(s3, '/ingresar')).text(), /Agrega uno en Render \(variable ADMIN_USUARIOS\)/);
   s3.close();
 });
 await t('en producción: cookie __Host- con Secure y HSTS', async () => {
@@ -157,6 +157,27 @@ await t('en producción: cookie __Host- con Secure y HSTS', async () => {
   assert.match(x.headers.get('set-cookie'), /^__Host-cdb=.*Secure/);
   assert.match(x.headers.get('strict-transport-security'), /max-age=/);
   s4.close();
+});
+await t('modo prototipo (EXIGIR_CODIGO=no): correo:clave escrito a mano entra sin código', async () => {
+  const u = A.leerUsuarios('pendiente, corta@ejemplo.cl:1234567, Jefe@Ejemplo.cl:clave:con:dos-puntos');
+  assert.equal(u.size, 1, 'descarta "pendiente" y claves de menos de 8');
+  assert.equal(u.get('jefe@ejemplo.cl').secreto, null);
+  const s5 = await new Promise((ok) => { const x = crearPanel({ usuarios: u, secreto: SECRETO, exigirCodigo: false }).listen(0, '127.0.0.1', () => ok(x)); });
+  const pag = await (await pedir(s5, '/ingresar')).text();
+  assert.doesNotMatch(pag, /name="codigo"/);
+  assert.match(pag, /correo y clave/);
+  assert.equal((await ingresar(s5, { correo: 'jefe@ejemplo.cl', clave: 'otra-clave-mala' })).status, 401);
+  const x = await ingresar(s5, { correo: 'jefe@ejemplo.cl', clave: 'clave:con:dos-puntos' });
+  assert.equal(x.status, 303);
+  assert.equal((await pedir(s5, '/admin/', { headers: { cookie: cookieDe(x) } })).status, 200);
+  s5.close();
+});
+await t('con código exigido, un usuario sin secreto TOTP no puede entrar', async () => {
+  const u = A.leerUsuarios('jefe@ejemplo.cl:clave-de-prueba');
+  const s6 = await levantar(u);
+  assert.match(await (await pedir(s6, '/ingresar')).text(), /name="codigo"/);
+  assert.equal((await ingresar(s6, { correo: 'jefe@ejemplo.cl', clave: 'clave-de-prueba', codigo: '123456' })).status, 401);
+  s6.close();
 });
 
 for (const [e, n] of res) console.log(e, n);

@@ -394,6 +394,10 @@
   tema(html.dataset.theme || 'light');
   bt.addEventListener('click', function () { tema(html.dataset.theme === 'dark' ? 'light' : 'dark'); });
 
+  // "Ver sitio de clientes" apunta al sitio público real si sitioUrl está configurado (si no, a la copia que sirve el panel).
+  var cfgS = (window.CDB_CONFIG || {}).sitioUrl || '';
+  if (/^https:\/\//.test(cfgS) && $('ver-sitio')) $('ver-sitio').href = cfgS;
+
   BI.app = { estado: est, pintar: pintar, export: EXPORT };
   leerHash(); pintar();
 })();

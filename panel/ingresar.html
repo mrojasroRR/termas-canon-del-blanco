@@ -15,12 +15,12 @@
     <div class="acceso__card">
       <div class="acceso__marca"><img src="/img/logo/insignia.svg" alt="" width="48" height="48"><span><b>Cañón del Blanco</b><span class="muted small">Centro de Dirección</span></span></div>
       <h1>Ingresar</h1>
-      <p class="muted small">Solo administradores. Necesitas tu clave y el código de 6 dígitos de tu app de autenticación.</p>
+      <p class="muted small">{{ayuda}}</p>
       {{aviso}}
       <form class="stack" method="post" action="/ingresar" id="ingresar">
         <div class="field"><label class="label" for="correo">Correo</label><input class="input" id="correo" name="correo" type="email" autocomplete="username" required maxlength="200" value="{{correo}}"></div>
         <div class="field"><label class="label" for="clave">Clave</label><input class="input" id="clave" name="clave" type="password" autocomplete="current-password" required maxlength="200"></div>
-        <div class="field"><label class="label" for="codigo">Código de 6 dígitos</label><input class="input" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+        {{codigo}}
         <button class="btn btn--brand btn--block" type="submit">Ingresar</button>
       </form>
       <p class="small"><a href="/">Volver al sitio de clientes</a></p>

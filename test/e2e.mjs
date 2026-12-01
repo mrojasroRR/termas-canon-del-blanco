@@ -268,7 +268,7 @@ await t('admin: es de Cañón del Blanco y declara lo real y lo sintético, con 
   assert.equal(await ev(`document.querySelector('meta[name=robots]').content`), 'noindex, nofollow');
 });
 await t('admin: botón al sitio de clientes en otra pestaña', async () => {
-  assert.equal(await ev(`new URL(document.querySelector('#ver-sitio').href).pathname`), '/');
+  assert.equal(await ev(`document.querySelector('#ver-sitio').href`), 'https://canon-del-blanco-web.onrender.com/');
   assert.equal(await ev(`document.querySelector('#ver-sitio').target`), '_blank');
 });
 for (const [v, titulo] of Object.entries(vistas)) {
@@ -350,8 +350,9 @@ const sp = await new Promise((ok) => { const x = crearPanel({ usuarios: admins, 
 const bp = `http://127.0.0.1:${sp.address().port}`;
 const enviar = async (js) => { problemas = []; const p = new Promise((r) => waiters.push(r)); await ev(js); await p; await sleep(300); };
 await load(bp + '/');
-await t('sitio: sin panelUrl no muestra el acceso de administración', async () => {
-  assert.equal(await ev(`document.getElementById('acceso-panel').hidden`), true);
+await t('sitio: el pie enlaza al panel configurado en panelUrl', async () => {
+  assert.equal(await ev(`document.getElementById('acceso-panel').hidden`), false);
+  assert.equal(await ev(`document.getElementById('acceso-panel').href`), 'https://canon-del-blanco-panel.onrender.com/admin/');
 });
 await load(bp + '/alta', 390, 844, true);
 await t('alta: página sin errores y accesible', async () => { assert.deepEqual(problemas, []); await axe(); });

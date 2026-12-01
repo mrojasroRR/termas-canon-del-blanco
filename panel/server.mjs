@@ -1,6 +1,7 @@
 // Servidor del Centro de Dirección (ADR-C06): login de administradores y panel en /admin/. Sin dependencias.
 // También sirve el sitio público (con noindex) para que "Ver sitio de clientes" funcione desde el panel.
-// Variables: SESSION_SECRET (32+ caracteres), ADMIN_USUARIOS (líneas generadas en /alta), NODE_ENV=production, PORT.
+// Variables: SESSION_SECRET (32+ caracteres), ADMIN_USUARIOS (correo:clave, o líneas de /alta), EXIGIR_CODIGO (si/no),
+// NODE_ENV=production, PORT.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
@@ -16,7 +17,7 @@ const PRIVADOS = new Set(['index.html', 'admin.css', 'app.js', 'datos.js', 'expo
 const PUBLICOS = { '/alta': 'alta.html', '/alta.js': 'alta.js', '/acceso.css': 'acceso.css' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function crearPanel({ usuarios, secreto, produccion = false }) {
+export function crearPanel({ usuarios, secreto, produccion = false, exigirCodigo = true }) {
   const intentos = A.limitador();
   const nombre = produccion ? '__Host-cdb' : 'cdb';
   const atrib = `Path=/; HttpOnly; SameSite=Strict${produccion ? '; Secure' : ''}`;
@@ -57,7 +58,9 @@ export function crearPanel({ usuarios, secreto, produccion = false }) {
   const login = async (r, estado, aviso = '', correo = '') => {
     const html = (await readFile(join(PANEL, 'ingresar.html'), 'utf8'))
       .replace('{{aviso}}', aviso ? `<p class="alert" role="alert">${esc(aviso)}</p>` : '')
-      .replace('{{correo}}', esc(correo));
+      .replace('{{correo}}', esc(correo))
+      .replace('{{codigo}}', exigirCodigo ? '<div class="field"><label class="label" for="codigo">Código de 6 dígitos</label><input class="input" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>' : '')
+      .replace('{{ayuda}}', exigirCodigo ? 'Solo administradores. Necesitas tu clave y el código de 6 dígitos de tu app de autenticación.' : 'Solo administradores. Ingresa con tu correo y clave.');
     r.writeHead(estado, cab({ 'content-type': TIPOS['.html'], 'cache-control': 'no-store' }));
     r.end(html);
   };
@@ -70,7 +73,7 @@ export function crearPanel({ usuarios, secreto, produccion = false }) {
 
       if (p === '/ingresar' && q.method === 'GET') {
         if (sesion(q)) return ir(r, '/admin/');
-        const aviso = qs.has('salio') ? 'Sesión cerrada.' : usuarios.size ? '' : 'Aún no hay administradores. Crea el primero en la página /alta.';
+        const aviso = qs.has('salio') ? 'Sesión cerrada.' : usuarios.size ? '' : 'Aún no hay administradores. Agrega uno en Render (variable ADMIN_USUARIOS) o créalo en la página /alta.';
         return login(r, 200, aviso);
       }
       if (p === '/ingresar' && q.method === 'POST') {
@@ -79,7 +82,7 @@ export function crearPanel({ usuarios, secreto, produccion = false }) {
         const correo = String(f.get('correo') || '').trim().toLowerCase().slice(0, 200);
         const kIp = 'ip:' + ipDe(q), kC = 'c:' + correo;
         if (intentos.bloqueado(kIp) || intentos.bloqueado(kC)) return login(r, 429, 'Demasiados intentos. Espera 15 minutos y vuelve a probar.', correo);
-        const u = await A.verificar(usuarios, correo, f.get('clave'), f.get('codigo'));
+        const u = await A.verificar(usuarios, correo, f.get('clave'), f.get('codigo'), Date.now(), exigirCodigo);
         if (!u) { intentos.fallo(kIp); intentos.fallo(kC); return login(r, 401, 'Correo, clave o código incorrectos.', correo); }
         intentos.limpiar(kC);
         return ir(r, '/admin/', { 'set-cookie': `${nombre}=${A.crearSesion(secreto, u)}; ${atrib}; Max-Age=${A.SESION_MS / 1000}` });
@@ -112,6 +115,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (secreto.length < 32) { console.error('Falta SESSION_SECRET (32 caracteres o más).'); process.exit(1); }
   const usuarios = A.leerUsuarios(process.env.ADMIN_USUARIOS);
   const port = Number(process.env.PORT) || 8081;
-  crearPanel({ usuarios, secreto, produccion: process.env.NODE_ENV === 'production' })
-    .listen(port, () => console.log(`Centro de Dirección en el puerto ${port} · administradores configurados: ${usuarios.size}`));
+  const exigirCodigo = !/^(no|false|0)$/i.test(process.env.EXIGIR_CODIGO || 'si');
+  crearPanel({ usuarios, secreto, produccion: process.env.NODE_ENV === 'production', exigirCodigo })
+    .listen(port, () => console.log(`Centro de Dirección en el puerto ${port} · administradores: ${usuarios.size} · código TOTP: ${exigirCodigo ? 'exigido' : 'desactivado (prototipo)'}`));
 }
