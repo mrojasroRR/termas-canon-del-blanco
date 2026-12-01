@@ -8,6 +8,8 @@
   Object.keys(U).forEach(function (k) { U[k].noches = !U[k].dia; });
   var F = DS.fecha;
   var $ = function (id) { return document.getElementById(id); };
+  // Enlace discreto al Centro de Dirección (con login) solo si panelUrl está configurado con https.
+  if (/^https:\/\//.test(cfg.panelUrl || '') && $('acceso-panel')) { $('acceso-panel').href = new URL('/admin/', cfg.panelUrl).href; $('acceso-panel').hidden = false; }
   var hoy = F.iso(new Date());
   var st = { tipo: Object.keys(U)[0], desde: null, hasta: null, adultos: 2, ninos: 0, horario: null };
 

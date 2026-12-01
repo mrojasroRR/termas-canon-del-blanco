@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es-CL" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Centro de Dirección · Cañón del Blanco</title>
+  <link rel="stylesheet" href="../ds/tokens.css">
+  <link rel="stylesheet" href="../ds/components.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="../img/logo/insignia.svg" type="image/svg+xml">
+  <script src="tema.js"></script>
+  <script src="../config.js" defer></script>
+  <script src="../precios.js" defer></script>
+  <script src="datos.js" defer></script>
+  <script src="motor.js" defer></script>
+  <script src="export.js" defer></script>
+  <script src="graficos.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <div class="app">
+    <aside class="side" aria-label="Navegación del centro de dirección">
+      <div class="side__brand">
+        <img class="side__logo" src="../img/logo/insignia.svg" alt="" width="44" height="44">
+        <span><b>Cañón del Blanco</b><span class="side__sub">Centro de Dirección</span></span>
+      </div>
+      <nav>
+        <ul class="side__nav" id="nav">
+          <li><a href="#/resumen" data-v="resumen"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#sun"></use></svg>Dashboard ejecutivo</a></li>
+          <li><a href="#/reservas" data-v="reservas"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#calendar"></use></svg>Reservas y operación</a></li>
+          <li><a href="#/clientes" data-v="clientes"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#users"></use></svg>Clientes (CRM)</a></li>
+          <li><a href="#/comercial" data-v="comercial"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#bed"></use></svg>Comercial y precios</a></li>
+          <li><a href="#/marketing" data-v="marketing"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#chat"></use></svg>Marketing Intelligence</a></li>
+          <li><a href="#/inteligencia" data-v="inteligencia"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#info"></use></svg>Business Intelligence</a></li>
+          <li><a href="#/estado" data-v="estado"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#check"></use></svg>Estado del sistema</a></li>
+        </ul>
+      </nav>
+      <div class="side__foot">
+        <a class="btn btn--quiet btn--sm" href="../" target="_blank" rel="noopener" id="ver-sitio"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#arrow-right"></use></svg> Ver sitio de clientes<span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <form method="post" action="/salir"><button class="btn btn--quiet btn--sm" type="submit" id="salir">Cerrar sesión</button></form>
+        <button class="btn btn--quiet btn--sm" type="button" id="tema" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#moon"></use></svg> Modo oscuro</button>
+      </div>
+    </aside>
+    <div class="mainwrap">
+      <header class="top">
+        <p class="demo-banner" role="note"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#info"></use></svg><span><b>Termas Cañón del Blanco.</b> Catálogo, unidades y tarifas <b>reales</b> del cliente · reservas, clientes y marketing <b>sintéticos</b> (aún no existe base de reservas) · fecha de corte <b>1 dic 2026</b> · <a href="#/estado">qué es real, simulado y pendiente</a></span></p>
+        <form class="filtros" id="filtros" aria-label="Filtros globales">
+          <div class="field"><label class="label" for="f-periodo">Período</label><select class="select" id="f-periodo" name="periodo"></select></div>
+          <div class="field"><label class="label" for="f-comparar">Comparar con</label><select class="select" id="f-comparar" name="comparar"><option value="yoy">Año anterior</option><option value="prev">Período anterior</option><option value="no">Sin comparación</option></select></div>
+          <div class="field"><label class="label" for="f-tipo">Producto</label><select class="select" id="f-tipo" name="tipo"></select></div>
+          <div class="field"><label class="label" for="f-canal">Canal</label><select class="select" id="f-canal" name="canal"></select></div>
+          <div class="field"><label class="label" for="f-segmento">Segmento</label><select class="select" id="f-segmento" name="segmento"></select></div>
+          <button class="btn btn--quiet btn--sm" type="reset" id="f-limpiar">Limpiar</button>
+        </form>
+      </header>
+      <main id="main" tabindex="-1" aria-live="polite" aria-busy="true"></main>
+      <footer class="pie small muted">Centro de Dirección · motor de reservas propio · indicadores calculados con código determinista; la IA no inventa cifras ni cambia precios sin aprobación humana.</footer>
+    </div>
+  </div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <dialog class="dlg" id="dlg" aria-labelledby="dlg-t"><div class="dlg__head"><h2 id="dlg-t">Detalle</h2><button class="btn btn--quiet btn--sm" type="button" id="dlg-x" aria-label="Cerrar"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#close"></use></svg></button></div><div id="dlg-b"></div></dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
