@@ -52,5 +52,5 @@
 @media (min-width:900px){.booking__bar{display:flex;gap:var(--s4)}.booking__bar>.field{flex:1 1 0;min-width:0}.booking__bar>#campo-horario{flex:.8 1 0}.booking__go{flex:none}}
 .booking__bar #campo-horario[hidden]{display:none}
 
-.logo img{width:44px;height:44px;border-radius:50%}
-.site-foot .logo img{background:#fff}
+.logo img{width:44px;height:44px}
+.site-foot .logo img{width:120px;height:auto}
