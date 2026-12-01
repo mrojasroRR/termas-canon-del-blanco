@@ -4,7 +4,7 @@ Versión 1.0 · 01-dic-2026 · Rama `claude/project-thread-bawr0n` (parte de `ds
 
 Abrir: `npm run serve` y luego `http://127.0.0.1:8080/admin/`. En Render, `/admin/` del sitio estático.
 
-> **Todo lo que muestra el Centro de Dirección es de un hotel ficticio, "Lodge Andino Demo", con datos sintéticos.** No contiene datos de Cañón del Blanco ni de personas reales. Cada panel declara su procedencia con una etiqueta: **Funcional** (lógica operativa real), **Datos sintéticos**, **Simulado** (vendría de un sistema externo no conectado) e **Integración pendiente**.
+> **El Centro de Dirección es de Termas Cañón del Blanco.** Lo **real** viene de `web/config.js` y `web/precios.js`, la misma fuente del sitio público: nombre, catálogo, 5 habitaciones del lodge, 4 cabañas para dos, 1 cabaña para cuatro, camping, 33 unidades termales (Fudre La Vaca 9, Cajón La Vaca 8, Fudre El Toro 8, Pileta 8; reparto provisorio de config.js) en 3 turnos diarios, cabalgatas y las tarifas del catálogo 2025. Lo **sintético** es lo que aún no existe: reservas, clientes (personas ficticias, correos `@ejemplo.test`), presupuesto y costos. Lo **simulado** son las fuentes externas no conectadas (GA4, Google Ads, Meta Ads, Transbank). Cada panel lo declara con una etiqueta: **Real del cliente**, **Funcional**, **Datos sintéticos**, **Simulado** e **Integración pendiente**. Supuesto marcado: cupo de camping de 6 sitios (no está en el catálogo).
 
 ## 1. Estado inicial del prototipo
 
@@ -21,26 +21,27 @@ Abrir: `npm run serve` y luego `http://127.0.0.1:8080/admin/`. En Render, `/admi
 | Módulo | Qué hace |
 | --- | --- |
 | **Filtros globales** | Período (9 opciones: últimos 30 días, mes, trimestre, año a la fecha, 12 meses, próximos 30/90 días, años 2025 y 2026, temporada alta), comparación (año anterior o período anterior), tipo de unidad, canal y segmento. Quedan en la URL: se comparten y se mantienen al cambiar de módulo |
-| **Dashboard ejecutivo** | Resumen redactado por reglas, 10 indicadores con variación (ingresos, ocupación, ADR, RevPAR, GOP, llegadas, ticket, venta directa, cancelación, anticipación), cumplimiento de presupuesto, ingresos diarios o semanales vs comparación, ingresos mensuales real + proyección vs presupuesto y año anterior, ritmo de 90 días, mezcla por canal, tres prioridades |
-| **Reservas y operación** | Llegadas, salidas, ocupadas, desayunos y personal de hoy; 14 días con limpiezas y personal sugerido y alertas; mapa de calor por tipo; listado con búsqueda, estado, paginación, ficha de reserva (precio por noche, extras, comisión) y exportación |
+| **Modelo del negocio** | Termas por **turno** (33 unidades × 3 horarios), alojamiento por **noche** y cabalgatas como venta cruzada; cada uno con sus propios indicadores |
+| **Dashboard ejecutivo** | Resumen redactado por reglas, 10 indicadores con variación (ingresos, turnos de termas vendidos e ingreso por turno, ocupación y ADR de alojamiento, cabalgatas, GOP, reservas atendidas, ticket, venta directa, cancelación), ingresos por producto, cumplimiento de presupuesto, ingresos diarios o semanales vs comparación, ingresos mensuales real + proyección vs presupuesto y año anterior, ritmo de 90 días, mezcla por canal, tres prioridades |
+| **Reservas y operación** | Termas de hoy por horario y visitantes; llegadas, salidas y ocupación del alojamiento; 14 días con limpiezas, personal de termas y alojamiento y alertas; mapa de calor por producto; listado con búsqueda, estado, paginación, ficha de reserva (precio por noche, extras, comisión) y exportación |
 | **Clientes (CRM)** | Base única desde las reservas: historial, valor, recencia, segmentación RFM (Campeón, Leal, Nuevo, Potencial, En riesgo, Dormido, Por llegar), consentimiento, ficha con historial, filtros y exportación Excel/CSV registrada en bitácora |
-| **Comercial y precios** | Calendario tarifario mensual por tipo con tarifa publicada, precio recomendado y ocupación pronosticada; aprobación de tarifa con bitácora; reglas de precio dinámico visibles; simulador de precio con elasticidad y horizonte; presupuesto vs proyección mensual; rentabilidad neta por canal |
+| **Comercial y precios** | Calendario tarifario mensual por producto (por turno o por noche) con la tarifa real del catálogo, precio recomendado y ocupación pronosticada; aprobación de tarifa con bitácora; reglas de precio dinámico visibles junto a las del cliente en `config.js` (desactivadas); simulador de precio con elasticidad y horizonte; presupuesto vs proyección mensual; rentabilidad neta por canal |
 | **Marketing Intelligence** | Estado de integración de GA4, Google Ads y Meta Ads; embudo web de 5 etapas con abandono; móvil vs escritorio; rendimiento por fuente (sesiones, reservas, conversión, ingresos, inversión, ROAS, costo por reserva); costo de adquisición web vs OTA; simulador de inversión |
 | **Business Intelligence** | 12 reglas que generan hallazgos, alertas y recomendaciones con evidencia, acción, supuesto y efecto estimado en CLP; aprobación o descarte humano con bitácora; simulador de escenarios (ocupación, ADR, mezcla directa, extras) sobre ingresos y GOP; proyección de 6 meses vs presupuesto; exportación de hallazgos |
 | **Estado del sistema** | Matriz honesta de lo funcional, sintético, simulado y pendiente; linaje de datos; definiciones de cada indicador |
 
-Reglas de inteligencia (todas calculadas, ninguna cifra inventada): abandono del pago en móvil, dependencia de OTA, fechas de alta demanda con tarifa sin ajustar, fechas de baja demanda, demanda no atendida, cancelación por canal, venta de extras OTA vs directo, clientes a reactivar con consentimiento, brecha o exceso frente a presupuesto, pico operativo de la semana, ROAS por fuente, ventana de reserva.
+Reglas de inteligencia (todas calculadas, ninguna cifra inventada): abandono del pago en móvil, venta intermediada, fechas-producto de alta demanda con tarifa sin ajustar, fechas de baja demanda (termas de media semana), demanda no atendida, cancelación por canal, venta cruzada de cabalgatas, clientes a reactivar con consentimiento, brecha o exceso frente a presupuesto, pico operativo de la semana, ROAS por fuente, ventana de reserva.
 
-Métodos: pronóstico por *pickup* clásico (reservado hoy + lo que el año anterior se reservó con la misma anticipación restante, mismo día de semana, +4 % de tendencia, tope de capacidad). Precio dinámico por bandas de ocupación pronosticada, factor entre 0,85 y 1,30, redondeo a $1.000. GOP = ingresos − comisiones − costos variables ($26.000 por noche ocupada y costo de extras) − fijos ($31 M al mes), supuestos sintéticos editables en `datos.js`.
+Métodos: pronóstico por *pickup* clásico, separado para alojamiento y termas (reservado hoy + lo que el año anterior se reservó con la misma anticipación restante, mismo día de semana, +4 % de tendencia, tope de capacidad). Precio dinámico por bandas de ocupación pronosticada sobre la tarifa real, factor entre 0,85 y 1,30, redondeo a $1.000. GOP = ingresos − comisiones − costos variables ($22.000 por noche ocupada, $7.000 por turno de termas y 45 % de las cabalgatas) − fijos ($24 M al mes): supuestos sintéticos editables en `datos.js` hasta tener la contabilidad del cliente.
 
 ## 3. Archivos
 
 | Archivo | Cambio |
 | --- | --- |
-| `web/admin/index.html` | Nuevo. Estructura, navegación, filtros, diálogo |
+| `web/admin/index.html` | Nuevo. Estructura, marca del cliente, navegación, filtros, diálogo |
 | `web/admin/admin.css` | Nuevo. Estilos sobre los tokens del Design System; paleta de datos validada para daltonismo |
 | `web/admin/tema.js` | Nuevo. Tema claro/oscuro sin parpadeo |
-| `web/admin/datos.js` | Nuevo. Generador determinista del hotel ficticio |
+| `web/admin/datos.js` | Nuevo. Lee el catálogo real de `config.js` y genera reservas sintéticas valorizadas con `precios.js` |
 | `web/admin/motor.js` | Nuevo. Indicadores, pronóstico, precios, CRM, operación, hallazgos, escenarios |
 | `web/admin/export.js` | Nuevo. CSV y XLSX sin librerías, protección contra inyección de fórmulas |
 | `web/admin/graficos.js` | Nuevo. Líneas, barras y barras horizontales en SVG con tooltip |
@@ -61,7 +62,7 @@ El sitio público no se modificó.
 | Suite | Resultado | Qué cubre |
 | --- | --- | --- |
 | Contraste | 48/48 OK | Roles de color claro y oscuro |
-| Motor BI (`test/bi.mjs`) | 22/22 OK | Datos deterministas; sin sobreventa; dinero en enteros CLP; solo personas ficticias; estados coherentes con la fecha de corte; **ingresos del motor = suma independiente de reservas**; suma por tipo, canal y segmento = total; embudo: pagos = reservas web; CRM = reservas cumplidas; presupuesto prorrateado; pronóstico entre reservado y capacidad; precio dentro de 0,85–1,30; simuladores; hallazgos sin NaN y ordenados; marketing marcado como simulado; CSV (BOM, `;`, comillas, anti-fórmulas); XLSX abierto por Python `zipfile` y `openpyxl`; rendimiento < 400 ms |
+| Motor BI (`test/bi.mjs`) | 25/25 OK | **Unidades, turnos y nombres = config.js; cada reserva cuesta exactamente la tarifa del catálogo**; datos deterministas; sin sobreventa; dinero en enteros CLP; solo personas ficticias; estados coherentes con la fecha de corte; **ingresos del motor = suma independiente de reservas**; suma por tipo, canal y segmento = total; embudo: pagos = reservas web; CRM = reservas cumplidas; presupuesto prorrateado; pronóstico entre reservado y capacidad; precio dentro de 0,85–1,30; simuladores; hallazgos sin NaN y ordenados; marketing marcado como simulado; CSV (BOM, `;`, comillas, anti-fórmulas); XLSX abierto por Python `zipfile` y `openpyxl`; rendimiento < 400 ms |
 | E2E (`test/e2e.mjs`) | 66/66 OK | 34 del sitio + 32 del Centro de Dirección: los 7 módulos cargan sin errores ni violaciones de CSP y pasan axe; filtro global recalcula y coincide con el motor; filtro se mantiene entre módulos; exportación CSV con todas las filas filtradas; exportación XLSX válida y registrada; ficha de cliente accesible; calendario tarifario y aprobación con bitácora; simulador; aprobación de hallazgo persiste tras recargar; modo oscuro accesible; móvil sin desplazamiento horizontal |
 
 Capturas de cada módulo en `test-results/` (artefacto `capturas` del CI).
@@ -81,7 +82,7 @@ Capturas de cada módulo en `test-results/` (artefacto `capturas` del CI).
 
 ## 6. Brechas técnicas
 
-1. **Sin autenticación**: aceptable solo con datos ficticios. Antes de datos reales: login con TOTP y permisos por sección.
+1. **Sin autenticación**: aceptable mientras las reservas y clientes sean sintéticos. Antes de cargar reservas reales: login con TOTP y permisos por sección.
 2. **Sin base de datos**: el generador reemplaza a la API. Falta el modelo `bookings`, `guests` (con consentimientos y supresión), `payments`, `rate_calendar`.
 3. **Cálculo en el navegador**: suficiente para un hotel (≈ 6.000 reservas, < 50 ms por vista). Para cadenas, mover `motor.js` a la API con caché.
 4. **Bitácora local**: decisiones en `localStorage`. En producción: `audit_log` de solo inserción.
@@ -103,21 +104,22 @@ Capturas de cada módulo en `test-results/` (artefacto `capturas` del CI).
 
 ## 8. Preparación para la presentación comercial
 
+- Decir: "catálogo, unidades y tarifas reales; reservas y clientes sintéticos porque aún no hay base de reservas".
 - Fecha de corte fija (1 dic 2026): la demo muestra lo mismo cualquier día y en cualquier equipo.
 - Funciona sin internet una vez cargada; abrir en pantalla de 1440 px o más, en modo claro para proyector.
-- Decir siempre "hotel ficticio, datos sintéticos". La pantalla **Estado del sistema** responde las preguntas de "¿esto ya funciona?".
+- La pantalla **Estado del sistema** responde las preguntas de "¿esto ya funciona?".
 - Antes de presentar, en el navegador de la demo: borrar datos del sitio para empezar con la bitácora vacía.
 
 ## 9. Guion de demostración ejecutiva (12 minutos)
 
-1. **Dashboard (2 min).** "Año a la fecha frente al año anterior": ingresos $957 M (+8,4 %), ocupación 63,4 % (+3,5 pp), ADR $129.916, margen GOP 32,8 %. Leer el resumen de la dirección: el sistema redacta solo, con cifras calculadas.
-2. **Filtro global (1 min).** Cambiar a "Cabaña familiar" y luego ir a Reservas: el filtro viaja con el usuario. Volver a "Todos".
-3. **Reservas y operación (1,5 min).** Hoy y los próximos 14 días: personal de limpieza sugerido y alertas de rotación. Abrir una reserva: precio noche a noche y comisión del canal.
-4. **Clientes (1,5 min).** Segmentos RFM, filtro "En riesgo" + "Solo con consentimiento", exportar a Excel. Mencionar Ley 21.719 y la bitácora.
-5. **Comercial (2,5 min).** Calendario de diciembre: fines de semana al 100 % con alza recomendada; días bajos con descuento. Abrir un día y aprobar. Simulador: +15 % de tarifa con sensibilidad media → efecto en ingresos y ocupación. Rentabilidad neta por canal.
-6. **Marketing (1,5 min).** Aclarar: GA4 y pauta simulados, conexión gratuita pendiente. Embudo: el pago en móvil cierra 38 % vs 60 % en escritorio. Costo de una reserva web vs comisión OTA.
-7. **Business Intelligence (2 min).** Hallazgos ordenados por prioridad con evidencia y efecto estimado (abandono móvil ≈ $39 M, tarifas sin ajustar ≈ $30 M, dependencia OTA ≈ $13 M). Aprobar uno: queda en bitácora. Simulador de escenarios: +3 pp ocupación, +4 % ADR, +8 pp directo, +10 % extras.
-8. **Cierre (30 s).** Estado del sistema: qué es real hoy, qué falta y cuánto cuesta operar (≈ $0 en infraestructura para la demo).
+1. **Dashboard (2 min).** Año a la fecha frente al año anterior: ingresos $1.176 M (+5,5 %); termas $676 M con 28,9 % de los turnos vendidos; alojamiento $389 M con ocupación 57,1 % y ADR $127.602; cabalgatas $111 M. Margen operativo estimado 59,6 % (costos supuestos). "Ingresos por producto": Fudre La Vaca, Pileta y Fudre El Toro lideran.
+2. **Filtro global (1 min).** Elegir "Cabaña para dos" y pasar a Reservas: el filtro viaja con el usuario. Volver a "Todos".
+3. **Reservas y operación (1,5 min).** Termas de hoy por horario (11:00, 15:30, 20:00), alojamiento, personal sugerido para termas y alojamiento. Abrir una visita de termas: turno y precio real del catálogo.
+4. **Clientes (1,5 min).** Segmentos RFM, filtro "En riesgo" + "Solo con consentimiento", exportar a Excel. Ley 21.719 y bitácora.
+5. **Comercial (2,5 min).** Calendario de Pileta termal: fines de semana con alza y media semana con descuento. Cambiar a "Cabaña para dos". Aprobar un día. Simulador de precio. Mostrar que las reglas del cliente en config.js existen y están desactivadas.
+6. **Marketing (1,5 min).** GA4 y pauta simulados, conexión gratuita pendiente. Pago en móvil cierra 37 % vs 59 % en escritorio.
+7. **Business Intelligence (2 min).** Abandono móvil ≈ $39 M, 189 fechas-producto con tarifa sin ajustar ≈ $17,5 M, proyección de 3 meses 3,4 % bajo presupuesto, solo 19 % de las estadías compra cabalgata. Aprobar uno. Simulador de escenarios.
+8. **Cierre (30 s).** Estado del sistema: qué es real del cliente, qué es sintético, qué falta.
 
 ## 10. Benchmarking
 

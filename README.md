@@ -7,7 +7,7 @@ Inventario: 5 habitaciones del lodge (hasta 3 personas), 4 cabañas para 2, 1 ca
 | Carpeta | Contenido |
 | --- | --- |
 | `web/` | Sitio público estático. `web/config.js` es lo único que se edita por cliente |
-| `web/admin/` | Centro de Dirección (backoffice de inteligencia) con hotel ficticio y datos sintéticos. Ver `docs/03-centro-de-direccion.md` |
+| `web/admin/` | Centro de Dirección (backoffice de inteligencia) de Cañón del Blanco: catálogo y tarifas reales de `config.js`, reservas y clientes sintéticos. Ver `docs/03-centro-de-direccion.md` |
 | `web/ds/` | Design System: tokens, componentes, calendario, íconos. Guía viva en `/design-system.html` |
 | `test/` | Contraste WCAG, e2e en Chrome con axe-core, servidor local con la CSP de producción |
 | `docs/` | Documento maestro, Design System, ADR. `docs/archivo/` guarda lo descartado |

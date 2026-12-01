@@ -6,7 +6,7 @@ body{font-size:var(--fs-sm)}
 .app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
 .side{min-width:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:var(--s5);padding:var(--s5) var(--s4);background:var(--c-surface);border-right:1px solid var(--c-divider)}
 .side__brand{display:flex;gap:var(--s3);align-items:center;line-height:1.25}
-.side__logo{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-md);background:var(--c-brand);color:var(--c-on-brand);font:700 var(--fs-sm)/1 var(--f-text);letter-spacing:.05em}
+.side__logo{width:44px;height:44px;flex:none}
 .side__sub{display:block;color:var(--c-muted);font-size:var(--fs-xs)}
 .side__nav{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .side__nav a{display:flex;gap:var(--s3);align-items:center;min-height:40px;padding:0 var(--s3);border-radius:var(--r-md);color:var(--c-text);text-decoration:none;font-weight:700}
@@ -31,7 +31,7 @@ main{padding:var(--s5);display:grid;gap:var(--s5);align-content:start;outline:no
 .vh p{margin:var(--s1) 0 0;color:var(--c-muted)}
 .src{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:700;border:1px solid currentColor;white-space:nowrap}
 .src::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.src--fun{color:var(--c-ok)} .src--sin{color:var(--c-link)} .src--sim{color:var(--c-warn)} .src--pen{color:var(--c-error)}
+.src--real{color:var(--c-brand)} .src--fun{color:var(--c-ok)} .src--sin{color:var(--c-link)} .src--sim{color:var(--c-warn)} .src--pen{color:var(--c-error)}
 
 /* Rejillas y tarjetas */
 .grid{display:grid;gap:var(--s4)}

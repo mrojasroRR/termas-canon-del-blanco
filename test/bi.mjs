@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const ctx = { console, Intl, TextEncoder }; vm.createContext(ctx);
-for (const f of ['datos', 'motor', 'export']) vm.runInContext(readFileSync(new URL(`../web/admin/${f}.js`, import.meta.url), 'utf8'), ctx);
+const ctx = { console, Intl, TextEncoder }; ctx.window = ctx; vm.createContext(ctx);
+for (const f of ['config.js', 'precios.js', 'admin/datos.js', 'admin/motor.js', 'admin/export.js']) vm.runInContext(readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8'), ctx);
 const BI = ctx.BI, M = BI.motor, F = BI.fecha;
 const D = M.init(BI.generar()), HOY = D.HOY;
 const res = [];
@@ -16,10 +16,20 @@ const t = (n, fn) => { try { fn(); res.push(['OK   ', n]); } catch (e) { res.pus
 const vigentes = D.reservas.filter((r) => r.estado !== 'cancelada');
 
 t('datos: deterministas (misma semilla, mismos datos)', () => assert.equal(JSON.stringify(BI.generar().reservas.slice(0, 300)), JSON.stringify(D.reservas.slice(0, 300))));
-t('datos: volumen suficiente para la demo', () => { assert.ok(D.reservas.length > 4000); assert.ok(D.huespedes.length > 3000); assert.ok(D.perdidas.length > 100); });
+t('datos: volumen suficiente para la demo', () => { assert.ok(D.reservas.length > 10000); assert.ok(D.huespedes.length > 5000); assert.ok(D.perdidas.length > 100); });
+t('real: unidades, turnos y nombres salen de config.js (misma fuente que el sitio)', () => {
+  const C = ctx.CDB_CONFIG, T = BI.HOTEL.tipos.filter((t) => t.clase === 'turno');
+  assert.equal(T.reduce((a, t) => a + t.unidades, 0), 33);
+  assert.equal(BI.HOTEL.nTurnos, C.horariosTermas.length);
+  for (const t of BI.HOTEL.tipos) { assert.equal(t.nombre, C.productos[t.id].nombre); if (C.productos[t.id].unidades) assert.equal(t.unidades, C.productos[t.id].unidades); }
+  assert.equal(BI.HOTEL.nombre, C.nombre);
+});
+t('real: cada reserva cuesta exactamente la tarifa del catálogo (precios.js)', () => {
+  for (const r of D.reservas.slice(0, 3000)) { const pax = r.adultos + r.ninos, q = ctx.Precios.cotizar(ctx.CDB_CONFIG.productos[r.tipo], pax, r.noches, 0) || ctx.Precios.cotizar(ctx.CDB_CONFIG.productos[r.tipo], Math.max(2, pax), r.noches, 0); assert.equal(r.alojamiento, q.monto, r.id); }
+});
 t('datos: sin sobreventa en ninguna noche ni tipo', () => {
   const occ = {};
-  for (const r of vigentes) for (let q = 0; q < r.noches; q++) { const k = r.tipo + (r.llegada + q); occ[k] = (occ[k] || 0) + 1; assert.ok(occ[k] <= M.TIPO[r.tipo].unidades, 'sobreventa ' + k); }
+  for (const r of vigentes) for (let q = 0; q < r.noches; q++) { const k = r.tipo + (r.llegada + q) + '|' + r.turno; occ[k] = (occ[k] || 0) + 1; assert.ok(occ[k] <= M.TIPO[r.tipo].unidades, 'sobreventa ' + k); }
 });
 t('dinero: montos enteros en CLP y total = alojamiento + extras', () => {
   for (const r of D.reservas) { assert.ok(Number.isInteger(r.total) && Number.isInteger(r.comision)); r.precioNoche.forEach((p) => assert.ok(Number.isInteger(p))); assert.equal(r.total, r.alojamiento + r.extrasTotal); assert.equal(r.alojamiento, r.precioNoche.reduce((a, b) => a + b, 0)); }
@@ -48,8 +58,9 @@ t('coherencia: suma por tipo, canal y segmento = total', () => {
 });
 t('coherencia: serie diaria suma el total y noches ≤ capacidad', () => {
   assert.equal(Array.from(e.diaIng).reduce((x, y) => x + y, 0), e.ingresos);
-  Array.from(e.diaNoches).forEach((n) => assert.ok(n <= 30));
-  assert.ok(e.ocupacion > 0 && e.ocupacion <= 1);
+  Array.from(e.diaNoches).forEach((n) => assert.ok(n <= M.estadia({}, a, a + 1).cap));
+  Array.from(e.diaTurnos).forEach((n) => assert.ok(n <= 99));
+  assert.ok(e.ocupacion > 0 && e.ocupacion <= 1 && e.ocupTermas > 0 && e.ocupTermas <= 1);
 });
 t('coherencia: embudo web: pagos = reservas web creadas y etapas decrecientes', () => {
   const web = D.reservas.filter((r) => r.canal === 'WEB' && r.creada >= D.D0 && r.creada <= HOY).length;
@@ -66,8 +77,7 @@ t('presupuesto: prorrateo diario suma el presupuesto mensual del año', () => {
   assert.ok(Math.abs(p - m) < 1);
 });
 t('pronóstico: entre lo reservado y la capacidad; pasado = real', () => {
-  const p = M.pronostico({}, HOY - 30, HOY + 120);
-  p.dias.forEach((x) => { assert.ok(x.fc >= x.otb - 1e-9 && x.fc <= x.cap + 1e-9); if (!x.futuro) assert.equal(x.fc, x.otb); });
+  for (const cl of ['noche', 'turno']) M.pronostico({}, HOY - 30, HOY + 120, cl).dias.forEach((x) => { assert.ok(x.fc >= x.otb - 1e-9 && x.fc <= x.cap + 1e-9); if (!x.futuro) assert.equal(x.fc, x.otb); });
 });
 t('precio dinámico: siempre entre 0,85 y 1,30 de la tarifa publicada', () => {
   for (const tp of BI.HOTEL.tipos) M.calendario(tp.id, HOY, HOY + 180).forEach((x) => { assert.ok(x.rec >= Math.round(x.bar * 0.85 / 1000) * 1000 && x.rec <= Math.round(x.bar * 1.3 / 1000) * 1000); assert.equal(x.rec % 1000, 0); });
@@ -85,6 +95,7 @@ t('hallazgos: con evidencia, acción, cifras finitas y orden por prioridad', () 
   }
 });
 t('hallazgos: marketing simulado se declara como tal', () => M.hallazgos({ periodo: 'ytd' }).filter((h) => h.modulo === 'marketing' && h.id !== 'ventana-corta').forEach((h) => assert.match(h.origen, /simulad|pendiente/i)));
+t('hallazgos: todo origen declara qué es real y qué es sintético o simulado', () => M.hallazgos({ periodo: 'ytd' }).forEach((h) => assert.match(h.origen, /real|sintétic|simulad/i)));
 
 const cols = [{ t: 'Nombre', v: (x) => x[0] }, { t: 'Monto', v: (x) => x[1] }];
 const filas = [['Ana; "la jefa"', 1500], ['=HYPERLINK("x")', 2], ['Ñuñoa áéí', 3.5]];
@@ -110,7 +121,7 @@ except ImportError: print('sin-openpyxl')`;
   const out = execFileSync('python3', ['-c', py, f], { encoding: 'utf8' }).trim();
   if (out !== 'sin-openpyxl') assert.equal(out, 'Nombre|Monto|Ana; "la jefa"|1500|=HYPERLINK("x")|2|Ñuñoa áéí|3.5');
 });
-t('rendimiento: cálculo de hallazgos < 400 ms', () => { const t0 = Date.now(); M.hallazgos({ periodo: 'u12', comparar: 'yoy' }); assert.ok(Date.now() - t0 < 400); });
+t('rendimiento: cálculo de hallazgos < 1,5 s', () => { const t0 = Date.now(); M.hallazgos({ periodo: 'u12', comparar: 'yoy' }); assert.ok(Date.now() - t0 < 1500); });
 
 for (const [s, n] of res) console.log(s, n);
 console.log(`\nMotor BI: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK`);

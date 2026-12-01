@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Centro de Dirección · Lodge Andino Demo</title>
-  <link rel="icon" href="../favicon-64.png">
+  <title>Centro de Dirección · Cañón del Blanco</title>
   <link rel="stylesheet" href="../ds/tokens.css">
   <link rel="stylesheet" href="../ds/components.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="../img/logo/insignia.svg" type="image/svg+xml">
   <script src="tema.js"></script>
+  <script src="../config.js" defer></script>
+  <script src="../precios.js" defer></script>
   <script src="datos.js" defer></script>
   <script src="motor.js" defer></script>
   <script src="export.js" defer></script>
@@ -21,8 +23,8 @@
   <div class="app">
     <aside class="side" aria-label="Navegación del centro de dirección">
       <div class="side__brand">
-        <span class="side__logo" aria-hidden="true">LA</span>
-        <span><b>Lodge Andino Demo</b><span class="side__sub">Centro de Dirección</span></span>
+        <img class="side__logo" src="../img/logo/insignia.svg" alt="" width="44" height="44">
+        <span><b>Cañón del Blanco</b><span class="side__sub">Centro de Dirección</span></span>
       </div>
       <nav>
         <ul class="side__nav" id="nav">
@@ -41,11 +43,11 @@
     </aside>
     <div class="mainwrap">
       <header class="top">
-        <p class="demo-banner" role="note"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#info"></use></svg><span><b>Demostración.</b> Hotel ficticio con datos sintéticos · fecha de corte <b>1 dic 2026</b> · <a href="#/estado">qué es real, simulado y pendiente</a></span></p>
+        <p class="demo-banner" role="note"><svg class="i" aria-hidden="true"><use href="../ds/icons.svg#info"></use></svg><span><b>Termas Cañón del Blanco.</b> Catálogo, unidades y tarifas <b>reales</b> del cliente · reservas, clientes y marketing <b>sintéticos</b> (aún no existe base de reservas) · fecha de corte <b>1 dic 2026</b> · <a href="#/estado">qué es real, simulado y pendiente</a></span></p>
         <form class="filtros" id="filtros" aria-label="Filtros globales">
           <div class="field"><label class="label" for="f-periodo">Período</label><select class="select" id="f-periodo" name="periodo"></select></div>
           <div class="field"><label class="label" for="f-comparar">Comparar con</label><select class="select" id="f-comparar" name="comparar"><option value="yoy">Año anterior</option><option value="prev">Período anterior</option><option value="no">Sin comparación</option></select></div>
-          <div class="field"><label class="label" for="f-tipo">Tipo de unidad</label><select class="select" id="f-tipo" name="tipo"></select></div>
+          <div class="field"><label class="label" for="f-tipo">Producto</label><select class="select" id="f-tipo" name="tipo"></select></div>
           <div class="field"><label class="label" for="f-canal">Canal</label><select class="select" id="f-canal" name="canal"></select></div>
           <div class="field"><label class="label" for="f-segmento">Segmento</label><select class="select" id="f-segmento" name="segmento"></select></div>
           <button class="btn btn--quiet btn--sm" type="reset" id="f-limpiar">Limpiar</button>

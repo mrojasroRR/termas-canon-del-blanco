@@ -261,8 +261,8 @@ const vistas = { resumen: 'Dashboard ejecutivo', reservas: 'Reservas y operació
 const ir = async (v) => { await ev(`location.hash='#/${v}'`); await sleep(500); };
 await load(base1 + '/admin/', 1440, 950);
 await t('admin: carga sin errores ni violaciones CSP', async () => { await sleep(300); assert.deepEqual(problemas, []); });
-await t('admin: declara hotel ficticio, datos sintéticos y noindex', async () => {
-  assert.match(await ev(`document.querySelector('.demo-banner').textContent`), /Hotel ficticio con datos sintéticos/);
+await t('admin: es de Cañón del Blanco y declara lo real y lo sintético, con noindex', async () => {
+  assert.match(await ev(`document.querySelector('.demo-banner').textContent`), /Termas Cañón del Blanco.*tarifas reales.*sintéticos/);
   assert.equal(await ev(`document.querySelector('meta[name=robots]').content`), 'noindex, nofollow');
 });
 for (const [v, titulo] of Object.entries(vistas)) {
@@ -274,16 +274,16 @@ for (const [v, titulo] of Object.entries(vistas)) {
 await t('admin: marketing distingue simulado y pendiente', async () => { await ir('marketing'); const x = await ev(`document.querySelector('main').textContent`); assert.match(x, /Integración pendiente|Pendiente/); assert.match(x, /simulad/i); });
 await t('admin: filtro global recalcula el dashboard y queda en la URL', async () => {
   await ir('resumen');
-  await ev(`(()=>{const s=document.getElementById('f-tipo');s.value='CAB';s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(400);
-  assert.match(await ev('location.hash'), /tipo=CAB/);
-  const esperado = await ev(`(()=>{const M=BI.motor,R=M.rango({periodo:'ytd',comparar:'yoy'});return BI.fmt.mm(M.estadia({tipo:'CAB'},R.d0,R.d1).ingresos)})()`);
+  await ev(`(()=>{const s=document.getElementById('f-tipo');s.value='CAB2';s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(400);
+  assert.match(await ev('location.hash'), /tipo=CAB2/);
+  const esperado = await ev(`(()=>{const M=BI.motor,R=M.rango({periodo:'ytd',comparar:'yoy'});return BI.fmt.mm(M.estadia({tipo:'CAB2'},R.d0,R.d1).ingresos)})()`);
   assert.equal(await ev(`document.querySelector('.kpi .kpi__v').textContent`), esperado);
 });
 await t('admin: el filtro se mantiene al cambiar de módulo', async () => {
   await ev(`document.querySelector('#nav a[data-v=reservas]').click()`); await sleep(500);
-  assert.match(await ev('location.hash'), /^#\/reservas\?.*tipo=CAB/);
-  assert.equal(await ev(`document.getElementById('f-tipo').value`), 'CAB');
-  assert.equal(await ev(`[...[...document.querySelectorAll('main .tabla')].pop().querySelectorAll('tbody td:nth-child(5)')].every(td=>td.textContent==='Cabaña familiar'||td.colSpan>1)`), true);
+  assert.match(await ev('location.hash'), /^#\/reservas\?.*tipo=CAB2/);
+  assert.equal(await ev(`document.getElementById('f-tipo').value`), 'CAB2');
+  assert.equal(await ev(`[...[...document.querySelectorAll('main .tabla')].pop().querySelectorAll('tbody td:nth-child(5)')].every(td=>td.textContent==='Cabaña para dos'||td.colSpan>1)`), true);
 });
 await t('admin: exporta reservas a CSV con todas las filas filtradas', async () => {
   await ev(`document.querySelector('[data-act=exp][data-fmt=csv]').click()`); await sleep(200);
