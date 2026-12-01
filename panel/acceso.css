@@ -1,0 +1,13 @@
+/* Páginas públicas de acceso al Centro de Dirección (ingresar y alta), solo con tokens del Design System. */
+.acceso{min-height:100vh;display:grid;place-items:center;padding:var(--s5) var(--s4)}
+.acceso__card{width:min(100%,26rem);background:var(--c-surface);border:1px solid var(--c-divider);border-radius:var(--r-md);padding:var(--s6) var(--s5);display:grid;gap:var(--s4)}
+.acceso__card h1{font-size:var(--fs-2xl);margin:0}
+.acceso__card h2{font-size:var(--fs-xl);margin:0}
+.acceso__card p{margin:0}
+.acceso__marca{display:flex;gap:var(--s3);align-items:center;line-height:1.25}
+.acceso__marca .muted{display:block}
+.acceso .alert{--c:var(--c-error);--bg:var(--c-surface-2);margin:0}
+.acceso__pasos{margin:0;padding-left:1.2em;display:grid;gap:var(--s4)}
+.acceso__pasos li{display:grid;gap:var(--s2)}
+.acceso__clave{display:block;font-size:var(--fs-lg);letter-spacing:.08em;word-break:break-all;background:var(--c-surface-2);padding:var(--s2) var(--s3);border-radius:var(--r-sm)}
+.acceso__linea{font:var(--fs-xs)/1.4 ui-monospace,monospace;word-break:break-all;resize:vertical}
