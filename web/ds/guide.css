@@ -5,7 +5,7 @@ code{font-size:.9em;background:var(--c-surface-2);padding:1px 4px;border-radius:
 .swatches{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:var(--s4)}
 .swatches li{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm)}
 .sw{height:4.5rem;border-radius:var(--r-md);border:1px solid var(--c-divider);margin-bottom:var(--s2)}
-.sw-basalto{background:var(--basalto)}.sw-coihue{background:var(--coihue)}.sw-rauli{background:var(--rauli)}.sw-termal{background:var(--termal)}.sw-ceniza{background:var(--ceniza)}.sw-piedra{background:var(--piedra)}.sw-vapor{background:var(--vapor)}
+.sw-basalto{background:var(--basalto)}.sw-rio{background:var(--rio)}.sw-coihue{background:var(--coihue)}.sw-rauli{background:var(--rauli)}.sw-termal{background:var(--termal)}.sw-ceniza{background:var(--ceniza)}.sw-piedra{background:var(--piedra)}.sw-vapor{background:var(--vapor)}
 .specimen-d{font:var(--fs-2xl)/1.2 var(--f-display)} .specimen-t{font-size:var(--fs-lg)}
 .scale .s3{font:var(--fs-3xl)/1.1 var(--f-display)} .scale .s2{font:var(--fs-2xl)/1.1 var(--f-display)} .scale .s1{font:var(--fs-xl)/1.1 var(--f-display)}
 .scale td{white-space:normal}

@@ -142,14 +142,37 @@ await t('precios: lodge doble 2 noches = $210.000 y con niños queda a confirmar
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0)`), null);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.VACA_FUDRE,4,1,0).monto`), 96000);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB_SENALADA,2,1,0).monto`), 86000);
-  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,1,0)`), null);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,1,1,0)`), null);
+});
+await t('precios corregidos: cabaña para 4 proporcional y camping coherente', async () => {
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,1,0).monto`), 340000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,2,0).monto`), 540000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,3,1,0).monto`), 255000);
+  // Camping: el total sube con las noches y con las personas, y cada noche extra cuesta igual o menos que la anterior.
+  const malos = await ev(`(()=>{const c=CDB_CONFIG.productos.CAMPING,P=(p,n)=>Precios.cotizar(c,p,n,0).monto,m=[];
+    for(let p=1;p<=6;p++)for(let n=1;n<=5;n++){if(n>1&&P(p,n)<=P(p,n-1))m.push('total '+p+'p'+n+'n');
+      if(n>2&&P(p,n)-P(p,n-1)>P(p,n-1)-P(p,n-2))m.push('marginal '+p+'p'+n+'n');if(p>1&&P(p,n)<=P(p-1,n))m.push('personas '+p+'p'+n+'n')}return m})()`);
+  assert.deepEqual(malos, []);
+  assert.equal(await ev(`[...Object.values(CDB_CONFIG.productos)].filter(p=>p.grupo==='Termas por el día').reduce((a,p)=>a+p.unidades,0)`), 33);
+});
+await t('precio dinámico: desactivado = catálogo; activado aplica temporada, fin de semana, piso/techo y redondeo', async () => {
+  const P = (expr) => ev(`(()=>{const d=JSON.parse(JSON.stringify(CDB_CONFIG.dinamica));d.activa=true;return ${expr}})()`);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-01-15').monto`), 170000);
+  // vie 15-ene-2027: verano 1.15 × viernes 1.10 = 1.265 → 215.050 → 215.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-01-15','2026-12-01',d).monto`), 215000);
+  // mar 13-abr-2027 (baja, media semana): 0.90 → 153.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-04-13','2026-12-01',d).monto`), 153000);
+  // 2 noches vie+sáb en abril: factor 1.10 cada una → 270.000 × 1.10 = 297.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,2,0,'2027-04-16','2026-12-01',d).monto`), 297000);
+  // termas mismo día en media semana baja: 0.90 × 0.90 = 0.81 → piso 0.85 → 70.000 × 0.85 = 59.500 → 60.000 (redondeo a mil)
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.PILETA,2,1,0,'2027-04-13','2027-04-13',d).monto`), 60000);
 });
 await t('precios publicados salen de la configuración (tablas y listas)', async () => {
   assert.equal(await ev(`document.querySelectorAll('#tabla-camping tbody tr').length`), 6);
-  assert.match(await ev(`document.querySelector('#tabla-camping tbody tr').textContent`), /A confirmar/);
+  assert.match(await ev(`document.querySelector('#tabla-camping tbody tr').textContent`), /\$180\.000\$200\.000/);
   assert.equal(await ev(`document.querySelectorAll('#tabla-cabalgatas tbody tr').length`), 3);
   assert.match(await ev(`document.querySelector('[data-precios=CAB2]').textContent`), /170\.000/);
-  assert.match(await ev(`document.querySelector('[data-precios=CAB4]').textContent`), /A confirmar/);
+  assert.match(await ev(`document.querySelector('[data-precios=CAB4]').textContent`), /340\.000/);
 });
 await t('el mensaje no excede 300 caracteres de comentario', async () => assert.ok((await ev(`CDB.mensaje(CDB.estado,'x'.repeat(900)).length`)) < 450));
 

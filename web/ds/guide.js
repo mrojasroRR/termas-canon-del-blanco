@@ -9,7 +9,7 @@
   b.addEventListener('click', function () { set(html.dataset.theme === 'dark' ? 'light' : 'dark'); });
 
   var ul = $('iconos');
-  ['logo','bed','users','calendar','cabin','lodge','steam','tree','pin','chat','arrow-right','chev-left','chev-right','check','alert','info','close','menu','sun','moon','instagram'].forEach(function (n) {
+  ['bed','users','calendar','cabin','lodge','steam','tree','pin','chat','arrow-right','chev-left','chev-right','check','alert','info','close','menu','sun','moon','instagram'].forEach(function (n) {
     var li = document.createElement('li');
     li.innerHTML = '<svg class="i" aria-hidden="true"><use href="ds/icons.svg#' + n + '"></use></svg>' + n;
     ul.appendChild(li);

@@ -179,7 +179,8 @@
 
   function resumen(s, disp) {
     var u = U[s.tipo], p = disp && precio(disp.total), ref = false;
-    if (!p) { var q = Precios.cotizar(u, s.adultos + s.ninos, u.noches ? F.noches(s.desde, s.hasta) : 1, s.ninos); if (q) { p = Precios.clp(q.monto); ref = true; } }
+    var q = null;
+    if (!p) { q = Precios.cotizar(u, s.adultos + s.ninos, u.noches ? F.noches(s.desde, s.hasta) : 1, s.ninos, s.desde); if (q) { p = Precios.clp(q.monto); ref = true; } }
     var fechas = u.noches ? esc(F.largo(s.desde)) + '<br>' + esc(F.largo(s.hasta)) : esc(F.largo(s.desde));
     html('<div class="panel summary">' +
       '<div><p class="eyebrow">Tu solicitud</p><dl>' +
@@ -189,7 +190,7 @@
       (u.horario && s.horario ? '<dt>Turno</dt><dd>' + esc(s.horario) + '</dd>' : '') +
       '<dt>Personas</dt><dd>' + esc($('huespedes-val').textContent) + '</dd>' +
       '<dt>' + (ref ? 'Valor referencial' : 'Total') + '</dt><dd>' + (p ? esc(p) : 'A confirmar') + '</dd></dl>' +
-      (ref ? '<p class="small muted">Según catálogo; se confirma por mensaje.</p>' : '') + '</div>' +
+      (ref ? '<p class="small muted">' + (q.factor !== 1 ? 'Incluye ajuste por fecha (' + esc(q.reglas.join(', ')) + '). ' : 'Según catálogo. ') + 'Se confirma por mensaje.</p>' : '') + '</div>' +
       '<div class="stack">' +
       (disp ? '<p><span class="badge badge--ok"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#check"></use></svg>Disponible</span></p>' : '<p class="small muted">Te confirmamos disponibilidad por mensaje.</p>') +
       '<div class="field"><label class="label" for="nota">Comentario (opcional)</label><textarea class="textarea" id="nota" rows="2" maxlength="300"></textarea></div>' +

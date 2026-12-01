@@ -33,7 +33,7 @@
 .termas__text{position:absolute;left:0;right:0;bottom:var(--s7)}
 .termas__text p{font-size:var(--fs-lg)}
 
-.site-foot{background:var(--coihue);color:#fff;padding-block:var(--s6)}
+.site-foot{background:var(--rio);color:#fff;padding-block:var(--s6)}
 .site-foot .container{justify-content:space-between}
 .site-foot .logo,.site-foot .logo span{color:#fff}
 .hero__sub{font-size:var(--fs-lg);max-width:40ch;margin:var(--s3) 0 0}
@@ -51,3 +51,6 @@
 #tabla-camping{margin-top:var(--s5)}
 @media (min-width:900px){.booking__bar{display:flex;gap:var(--s4)}.booking__bar>.field{flex:1 1 0;min-width:0}.booking__bar>#campo-horario{flex:.8 1 0}.booking__go{flex:none}}
 .booking__bar #campo-horario[hidden]{display:none}
+
+.logo img{width:44px;height:44px;border-radius:50%}
+.site-foot .logo img{background:#fff}
