@@ -22,6 +22,7 @@
     var min = opt.min || iso(new Date());
     var max = opt.max || add(min, 365);
     var isOff = opt.disabled || function () { return false; };
+    var maxN = opt.maxNights || 0; // tope de noches por rango (0 = sin tope)
     var st = { start: null, end: null, view: (opt.start || min).slice(0, 8) + '01', focus: opt.start || min };
     if (opt.start) st.start = opt.start;
     if (opt.end) st.end = opt.end;
@@ -34,6 +35,7 @@
     root.appendChild(wrap); root.appendChild(live);
 
     function off(s) { return s < min || s > max || isOff(s); }
+    function lejos(s) { return mode === 'range' && maxN && st.start && !st.end && s > add(st.start, maxN); }
 
     function render(keepFocus) {
       wrap.textContent = '';
@@ -71,6 +73,7 @@
         b.tabIndex = s === st.focus ? 0 : -1;
         var lab = largo(s);
         if (off(s)) { b.setAttribute('aria-disabled', 'true'); lab += ', no disponible'; }
+        else if (lejos(s)) { b.setAttribute('aria-disabled', 'true'); lab += ', supera ' + maxN + ' noches'; }
         if (s === today) b.classList.add('is-today');
         var sel = s === st.start || s === st.end;
         if (s === st.start) { b.classList.add('is-start'); td.classList.add('is-start'); lab += mode === 'range' ? ', llegada' : ', elegido'; }
@@ -100,6 +103,7 @@
       if (off(s)) { say('Fecha no disponible.'); return; }
       if (mode === 'single') { st.start = s; st.end = null; say('Elegiste ' + largo(s) + '.'); }
       else if (!st.start || st.end || s <= st.start) { st.start = s; st.end = null; say('Llegada ' + largo(s) + '. Ahora elige la salida.'); }
+      else if (lejos(s)) { say('Máximo ' + maxN + ' noches por reserva.'); return; }
       else {
         // No se permite cruzar un día no disponible dentro del rango.
         for (var c = add(st.start, 1); c < s; c = add(c, 1)) if (off(c)) { say('El rango incluye fechas no disponibles.'); return; }

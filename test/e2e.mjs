@@ -182,6 +182,14 @@ await t('sin precios fijos publicados: el valor solo lo da el buscador', async (
   assert.equal(await ev(`/\$\s?\d{2,3}\.\d{3}/.test(document.querySelector('main').innerText)`), false);
   assert.equal(await ev(`document.querySelectorAll('#lista-cabalgatas li [data-elegir]').length`), 3);
 });
+await t('tope de 10 noches: validación y calendario bloquean días más allá', async () => {
+  const r = await ev(`(()=>{const s=Object.assign({},CDB.estado,{tipo:'LODGE',adultos:2,ninos:0});const d=x=>{const t=new Date();t.setDate(t.getDate()+x);return t.toISOString().slice(0,10)};
+    s.desde=d(5);s.hasta=d(16);const e11=CDB.validar(s).fechas||'';s.hasta=d(15);const e10=CDB.validar(s).fechas||'';return [e11,e10];})()`);
+  assert.match(r[0], /Máximo 10 noches/); assert.equal(r[1], '');
+  const box = await ev(`(()=>{const el=document.createElement('div');document.body.appendChild(el);const c=DS.calendar(el,{mode:'range',min:'2030-01-01',maxNights:10});
+    el.querySelector('[data-date="2030-01-05"]').click();const a=el.querySelector('[data-date="2030-01-15"]').getAttribute('aria-disabled'),b=el.querySelector('[data-date="2030-01-16"]').getAttribute('aria-disabled');el.remove();return [a,b];})()`);
+  assert.deepEqual(box, [null, 'true']);
+});
 await t('estadías largas: 30 noches en lodge y camping se cotizan con la última noche adicional del catálogo', async () => {
   const r = await ev(`(()=>{const U=CDB_CONFIG.productos,q=(k,p,n)=>{const x=Precios.cotizar(U[k],p,n,0,null,null,{activa:false});return x&&x.monto};
     return [q('LODGE',2,30),q('LODGE',1,30),q('CAMPING',1,30),q('CAMPING',4,6),q('CAB4',4,30),q('CAB2',2,3),q('LODGE',2,2)];})()`);

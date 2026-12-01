@@ -106,7 +106,7 @@ ${comp.map(([n, k, p]) => `<tr><td>${n}</td><td class="n">${clp(ppn(k, p, 1))}</
 </ul>
 
 <h2>3. Estadías largas y precio en el sitio</h2>
-<p>El sitio no publica tablas de precios: el huésped elige opción, fechas y personas y el buscador calcula el valor. Para estadías más largas que el catálogo (por ejemplo 30 noches) se suma, por cada noche extra, el valor de la última noche adicional publicada, que ya incorpora el descuento por estadía. Ejemplos sin precio dinámico: lodge doble 30 noches $2.450.000 (80.000 por noche extra); camping 1 persona 30 noches $700.000 (20.000 por noche extra); cabaña para cuatro 30 noches $6.140.000. Para estadías sobre 14 noches conviene evaluar una tarifa mensual negociada.</p>
+<p>El sitio no publica tablas de precios: el huésped elige opción, fechas y personas y el buscador calcula el valor. Para estadías más largas que el catálogo (hasta el tope de 10 noches) se suma, por cada noche extra, el valor de la última noche adicional publicada, que ya incorpora el descuento por estadía. Ejemplos sin precio dinámico, 10 noches: lodge doble $850.000 (80.000 por noche extra); camping 1 persona $300.000 (20.000 por noche extra); cabaña para cuatro $2.140.000. El buscador acepta hasta 10 noches por reserva; estadías más largas se atienden por WhatsApp, donde conviene ofrecer una tarifa negociada.</p>
 <h2>3b. Precio dinámico (listo, desactivado)</h2>
 <p>Cada noche o día toma el producto de sus factores, acotado entre ${dynEj.min} y ${dynEj.max} del precio base, redondeado a ${clp(dynEj.redondeo)}. Reglas propuestas:</p>
 <table><thead><tr><th>Regla</th><th>Aplica a</th><th class="n">Factor</th></tr></thead><tbody>

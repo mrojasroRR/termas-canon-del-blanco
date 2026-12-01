@@ -11,6 +11,7 @@ window.CDB_CONFIG = {
   instagram: 'canondelblanco',
   apiUrl: '', // URL del motor (contrato en docs/02-design-system.md §10). Vacío = solicitud por WhatsApp
   fuentePrecios: 'Catálogo 2025',
+  maxNoches: 10, // tope por reserva en el buscador; estadías más largas, por WhatsApp
   horariosTermas: ['11:00 a 15:00', '15:30 a 19:30', '20:00 a 00:00'],
   // Precio dinámico: factores sobre el precio base por fecha. Desactivado hasta que el cliente lo apruebe.
   // Valores propuestos en docs/comercial/fundamento-comercial.md. Cada noche (o día) toma el producto de sus factores,

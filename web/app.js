@@ -65,7 +65,7 @@
     var noches = U[st.tipo].noches;
     cal = DS.calendar($('cal'), {
       mode: noches ? 'range' : 'single', months: matchMedia('(min-width:720px)').matches ? 2 : 1,
-      min: hoy, start: st.desde, end: noches ? st.hasta : null,
+      min: hoy, maxNights: cfg.maxNoches, start: st.desde, end: noches ? st.hasta : null,
       onChange: function (r) { st.desde = r.start; st.hasta = noches ? r.end : null; pintarFechas(); },
     });
   }
@@ -130,6 +130,7 @@
     if (!u) e.tipo = 'Elige qué quieres reservar.';
     if (!s.desde || s.desde < hoy) e.fechas = u && u.noches ? 'Elige la fecha de llegada.' : 'Elige el día de tu visita.';
     else if (u && u.noches && (!s.hasta || s.hasta <= s.desde)) e.fechas = 'Elige la fecha de salida.';
+    else if (u && u.noches && cfg.maxNoches && F.noches(s.desde, s.hasta) > cfg.maxNoches) e.fechas = 'Máximo ' + cfg.maxNoches + ' noches por reserva. Para estadías más largas, escríbenos por WhatsApp.';
     if (s.adultos < 1) e.huespedes = 'Debe viajar al menos un adulto.';
     else if (u && s.adultos + s.ninos > u.max) e.huespedes = u.nombre + ' admite hasta ' + u.max + ' personas.';
     return e;
