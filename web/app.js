@@ -19,27 +19,17 @@
   });
   (cfg.horariosTermas || []).forEach(function (h) { var o = document.createElement('option'); o.value = o.textContent = h; $('horario').appendChild(o); });
   var ht = $('horarios-txt'); if (ht) ht.textContent = (cfg.horariosTermas || []).join(' · ');
-  document.querySelectorAll('[data-precios]').forEach(function (dl) {
-    var pr = U[dl.dataset.precios];
-    if (!pr.precios.length) { dl.innerHTML = '<dt>Valor</dt><dd>A confirmar</dd>'; return; }
-    pr.precios.forEach(function (r) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r.t; dd.textContent = Precios.clp(r.monto) + (r.pp ? ' c/u' : ''); dl.append(dt, dd); });
-  });
-  (function tablaCamping() {
-    var c = U.CAMPING, box = $('tabla-camping'); if (!c || !box) return;
-    var ns = [1, 2, 3, 4, 5], ps = [1, 2, 3, 4, 5, 6];
-    var h = '<table class="table"><caption>Camping · valor total por noches y personas</caption><thead><tr><th scope="col">Personas</th>' + ns.map(function (n) { return '<th scope="col" class="num">' + n + (n === 1 ? ' noche' : ' noches') + '</th>'; }).join('') + '</tr></thead><tbody>';
-    ps.forEach(function (p) { h += '<tr><th scope="row">' + p + '</th>' + ns.map(function (n) { var q = Precios.cotizar(c, p, n, 0); return '<td class="num">' + (q ? Precios.clp(q.monto) : 'A confirmar') + '</td>'; }).join('') + '</tr>'; });
-    box.innerHTML = h + '</tbody></table>';
-  })();
-  (function tablaCabalgatas() {
-    var tb = document.querySelector('#tabla-cabalgatas tbody'); if (!tb) return;
+  (function listaCabalgatas() { // rutas sin precio publicado: el valor lo calcula el buscador
+    var ul = $('lista-cabalgatas'); if (!ul) return;
     Object.keys(U).filter(function (k) { return U[k].grupo === 'Cabalgatas'; }).forEach(function (k) {
-      var r = U[k].precios, tr = document.createElement('tr');
-      tr.innerHTML = '<th scope="row"></th><td class="num">' + Precios.clp(r[0].monto) + '</td><td class="num">' + Precios.clp(r[1].monto) + '</td><td><button class="btn btn--quiet btn--sm" type="button" data-elegir="' + k + '">Reservar</button></td>';
-      tr.firstChild.textContent = U[k].nombre.replace('Cabalgata ', ''); tb.appendChild(tr);
+      var li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('button');
+      n.textContent = U[k].nombre.replace('Cabalgata ', '');
+      b.className = 'btn btn--quiet btn--sm'; b.type = 'button'; b.dataset.elegir = k; b.textContent = 'Ver fechas';
+      b.setAttribute('aria-label', 'Ver fechas · ' + n.textContent);
+      li.append(n, b); ul.appendChild(li);
     });
   })();
-  if (cfg.fuentePrecios) $('nota-precios').textContent = 'Valores referenciales en CLP (' + cfg.fuentePrecios + '), se confirman al reservar. Niños y grupos: consultar.';
+  if (cfg.fuentePrecios) $('nota-precios').textContent = 'El valor se calcula al elegir opción, fechas y personas, y se confirma al reservar. Niños y grupos: consultar.';
 
   /* ---------- Cabecera y menú ---------- */
   var head = $('cabecera'), menuBtn = document.querySelector('.menu-btn'), nav = $('nav');

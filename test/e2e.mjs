@@ -146,10 +146,10 @@ await t('termas: modo día único con turno', async () => {
   assert.match(await ev(`document.getElementById('resultado').textContent`), /Turno11:00 a 15:00.*Valor referencial\$\s?70\.000/);
   assert.match(await ev(`CDB.mensaje(CDB.estado,'')`), /Pileta termal\. Día .*Turno 11:00 a 15:00\. Adultos: 2/);
 });
-await t('precios: lodge doble 2 noches = $210.000 y con niños queda a confirmar', async () => {
+await t('precios: lodge doble 2 noches = $210.000 , 3 noches con noche extra y con niños queda a confirmar', async () => {
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,0).monto`), 210000);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,1)`), null);
-  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0)`), null);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0).monto`), 290000); // noche extra = 80.000
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.VACA_FUDRE,4,1,0).monto`), 96000);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB_SENALADA,2,1,0).monto`), 86000);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,1,1,0)`), null);
@@ -177,12 +177,17 @@ await t('precio dinámico: desactivado = catálogo; activado aplica temporada, f
   // termas mismo día en media semana baja: 0.90 × 0.90 = 0.81 → piso 0.85 → 70.000 × 0.85 = 59.500 → 60.000 (redondeo a mil)
   assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.PILETA,2,1,0,'2027-04-13','2027-04-13',d).monto`), 60000);
 });
-await t('precios publicados salen de la configuración (tablas y listas)', async () => {
-  assert.equal(await ev(`document.querySelectorAll('#tabla-camping tbody tr').length`), 6);
-  assert.match(await ev(`document.querySelector('#tabla-camping tbody tr').textContent`), /\$180\.000\$200\.000/);
-  assert.equal(await ev(`document.querySelectorAll('#tabla-cabalgatas tbody tr').length`), 3);
-  assert.match(await ev(`document.querySelector('[data-precios=CAB2]').textContent`), /170\.000/);
-  assert.match(await ev(`document.querySelector('[data-precios=CAB4]').textContent`), /340\.000/);
+await t('sin precios fijos publicados: el valor solo lo da el buscador', async () => {
+  assert.equal(await ev(`document.querySelectorAll('[data-precios],#tabla-camping,#tabla-cabalgatas').length`), 0);
+  assert.equal(await ev(`/\$\s?\d{2,3}\.\d{3}/.test(document.querySelector('main').innerText)`), false);
+  assert.equal(await ev(`document.querySelectorAll('#lista-cabalgatas li [data-elegir]').length`), 3);
+});
+await t('estadías largas: 30 noches en lodge y camping se cotizan con la última noche adicional del catálogo', async () => {
+  const r = await ev(`(()=>{const U=CDB_CONFIG.productos,q=(k,p,n)=>{const x=Precios.cotizar(U[k],p,n,0,null,null,{activa:false});return x&&x.monto};
+    return [q('LODGE',2,30),q('LODGE',1,30),q('CAMPING',1,30),q('CAMPING',4,6),q('CAB4',4,30),q('CAB2',2,3),q('LODGE',2,2)];})()`);
+  // lodge 2p: 210.000 + 28×80.000 · lodge 1p: 160.000 + 28×65.000 · camping 1p: 200.000 + 25×20.000
+  // camping 4p 6 noches: 640.000 + 100.000 · cabaña 4: 4×(135.000 + 28×50.000) · cabaña 2: 270.000 + 100.000 · sin cambio dentro del catálogo
+  assert.deepEqual(r, [2450000, 1980000, 700000, 740000, 6140000, 370000, 210000]);
 });
 await t('el mensaje no excede 300 caracteres de comentario', async () => assert.ok((await ev(`CDB.mensaje(CDB.estado,'x'.repeat(900)).length`)) < 450));
 

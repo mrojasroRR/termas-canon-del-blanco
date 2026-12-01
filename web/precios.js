@@ -1,19 +1,29 @@
 /* Cálculo de valor referencial a partir de config.js. Determinista y sin red.
-   1) Precio base: regla exacta del catálogo (personas y noches). Sin regla → null ("a confirmar").
+   1) Precio base: regla del catálogo para esas personas y noches. Si la estadía es más larga que la mayor
+      tarifa publicada, se suma por cada noche extra el valor de la última noche adicional del catálogo
+      (ej. lodge 2p: 1 noche 130.000, 2 noches 210.000 → cada noche extra 80.000). Sin regla → null.
    2) Precio dinámico (opcional, cfg.dinamica.activa): factor por noche/día según temporada, día de la semana
       y anticipación; acotado [min, max]; el total usa el factor promedio y se redondea. */
 (function (g) {
   'use strict';
   function enRango(v, r) { return Array.isArray(r) ? v >= r[0] && v <= r[1] : v === r; }
+  function monto(r, personas) { return r.pp ? r.monto * personas : r.monto; }
   function base(prod, personas, noches, ninos) {
     if (!prod || ninos > 0) return null; // el catálogo pide consultar tarifas con niños
+    var porN = {}; // reglas que aplican a estas personas, por número de noches
     for (var i = 0; i < prod.precios.length; i++) {
       var r = prod.precios[i];
       if (!enRango(personas, r.p)) continue;
-      if (!prod.dia && r.n !== noches) continue;
-      return { monto: r.pp ? r.monto * personas : r.monto, regla: r };
+      if (prod.dia) return { monto: monto(r, personas), regla: r };
+      if (r.n === noches) return { monto: monto(r, personas), regla: r };
+      if (!porN[r.n]) porN[r.n] = r;
     }
-    return null;
+    if (prod.dia) return null;
+    var ns = Object.keys(porN).map(Number).sort(function (a, b) { return a - b; }), top = ns[ns.length - 1];
+    if (!top || noches < top) return null;
+    var ultima = monto(porN[top], personas);
+    var extra = ns.length > 1 ? (ultima - monto(porN[ns[ns.length - 2]], personas)) / (top - ns[ns.length - 2]) : ultima;
+    return { monto: Math.round(ultima + (noches - top) * extra), regla: porN[top], nochesExtra: noches - top, valorNocheExtra: extra };
   }
 
   function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }

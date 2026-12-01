@@ -105,7 +105,9 @@ ${comp.map(([n, k, p]) => `<tr><td>${n}</td><td class="n">${clp(ppn(k, p, 1))}</
 <li><strong>Grupos.</strong> El precio por adulto de ${clp(24000)} desde la 3.ª persona hace que el grupo de 3 pague ${clp(72000)} frente a ${clp(60000)} de la pareja: progresión correcta, sin incentivo a dividir grupos.</li>
 </ul>
 
-<h2>3. Precio dinámico (listo, desactivado)</h2>
+<h2>3. Estadías largas y precio en el sitio</h2>
+<p>El sitio no publica tablas de precios: el huésped elige opción, fechas y personas y el buscador calcula el valor. Para estadías más largas que el catálogo (por ejemplo 30 noches) se suma, por cada noche extra, el valor de la última noche adicional publicada, que ya incorpora el descuento por estadía. Ejemplos sin precio dinámico: lodge doble 30 noches $2.450.000 (80.000 por noche extra); camping 1 persona 30 noches $700.000 (20.000 por noche extra); cabaña para cuatro 30 noches $6.140.000. Para estadías sobre 14 noches conviene evaluar una tarifa mensual negociada.</p>
+<h2>3b. Precio dinámico (listo, desactivado)</h2>
 <p>Cada noche o día toma el producto de sus factores, acotado entre ${dynEj.min} y ${dynEj.max} del precio base, redondeado a ${clp(dynEj.redondeo)}. Reglas propuestas:</p>
 <table><thead><tr><th>Regla</th><th>Aplica a</th><th class="n">Factor</th></tr></thead><tbody>
 ${C.dinamica.reglas.map((r) => `<tr><td>${r.nombre}</td><td>${r.tipo === 'temporada' ? r.desde.split('-').reverse().join('/') + ' al ' + r.hasta.split('-').reverse().join('/') : r.tipo === 'dias' ? 'noches/días ' + r.dias.map((d) => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d]).join(', ') + (r.fuera ? ', fuera de temporada' : '') : 'reserva con ' + r.maxDias + ' día o menos de anticipación'}${r.grupos ? ' · ' + r.grupos.join(', ') : ''}</td><td class="n">${r.factor < 1 ? '−' : '+'}${Math.round(Math.abs(r.factor - 1) * 100)} %</td></tr>`).join('')}

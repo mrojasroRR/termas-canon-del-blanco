@@ -64,7 +64,8 @@
 .strip figure{margin:0}.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-md)}
 .strip figcaption{font-size:var(--fs-sm);margin-top:var(--s2);color:var(--c-muted)}
 #cabalgatas img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-md)}
-#tabla-camping{margin-top:var(--s5)}
+.rutas{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
+.rutas li{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--c-border,var(--linea))}
 @media (min-width:900px){.booking__bar{display:flex;gap:var(--s4)}.booking__bar>.field{flex:1 1 0;min-width:0}.booking__bar>#campo-horario{flex:.8 1 0}.booking__go{flex:none}}
 .booking__bar #campo-horario[hidden]{display:none}
 
