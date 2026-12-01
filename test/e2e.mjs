@@ -265,6 +265,10 @@ await t('admin: es de Cañón del Blanco y declara lo real y lo sintético, con 
   assert.match(await ev(`document.querySelector('.demo-banner').textContent`), /Termas Cañón del Blanco.*tarifas reales.*sintéticos/);
   assert.equal(await ev(`document.querySelector('meta[name=robots]').content`), 'noindex, nofollow');
 });
+await t('admin: botón al sitio de clientes en otra pestaña', async () => {
+  assert.equal(await ev(`new URL(document.querySelector('#ver-sitio').href).pathname`), '/');
+  assert.equal(await ev(`document.querySelector('#ver-sitio').target`), '_blank');
+});
 for (const [v, titulo] of Object.entries(vistas)) {
   await ir(v);
   await t(`admin ${v}: muestra su módulo sin errores`, async () => { assert.equal(await ev(`document.querySelector('main h1').textContent`), titulo); assert.equal(await ev(`document.querySelector('#nav a[aria-current=page]').dataset.v`), v); assert.deepEqual(problemas, []); });
