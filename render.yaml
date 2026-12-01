@@ -1,0 +1,20 @@
+# Blueprint de Render: sitio público de Termas Cañón del Blanco (estático, plan gratuito).
+# El motor de reservas se despliega aparte desde motor-reservas-github (ver docs/01-documento-maestro.md §7).
+services:
+  - type: web
+    name: canon-del-blanco-web
+    runtime: static
+    staticPublishPath: ./web
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'"

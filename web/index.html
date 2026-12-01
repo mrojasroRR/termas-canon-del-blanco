@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Termas Cañón del Blanco · Lodge, cabañas y termas en Curacautín</title>
+<meta name="description" content="Lodge, cabañas y termas en medio del bosque nativo, en Curacautín, Región de La Araucanía. Reserva directa.">
+<meta property="og:title" content="Termas Cañón del Blanco">
+<meta property="og:description" content="Lodge, cabañas y termas en Curacautín, Araucanía.">
+<meta property="og:image" content="img/cabana.jpg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#">Cañón del Blanco</a>
+  <nav><a href="#alojamiento">Alojamiento</a><a href="#termas">Termas</a><a href="#llegar">Cómo llegar</a><a class="btn sm" href="#reservar">Reservar</a></nav>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Curacautín · Región de La Araucanía</p>
+    <h1>Termas, bosque y río<br>en el Cañón del Blanco</h1>
+    <p>Lodge, cabañas y aguas termales para descansar en medio de la naturaleza.</p>
+    <a class="btn" href="#reservar">Consultar disponibilidad</a>
+  </div>
+</section>
+
+<section id="alojamiento" class="wrap">
+  <h2>Alojamiento</h2>
+  <div class="cards">
+    <article class="card"><img src="img/interior.jpg" alt="Interior en madera" loading="lazy">
+      <div><h3>Habitación triple del lodge</h3><p>Hasta 3 personas. 5 habitaciones.</p></div></article>
+    <article class="card"><img src="img/cabana.jpg" alt="Cabaña entre árboles" loading="lazy">
+      <div><h3>Cabaña para dos</h3><p>Hasta 2 personas. 4 cabañas.</p></div></article>
+    <article class="card"><img src="img/puente.jpg" alt="Cabaña y pasarela de madera" loading="lazy">
+      <div><h3>Cabaña para cuatro</h3><p>Hasta 4 personas. 1 cabaña.</p></div></article>
+  </div>
+</section>
+
+<section id="termas" class="band">
+  <div class="band-in">
+    <h2>Termas</h2>
+    <p>33 unidades termales para pasar el día o complementar tu estadía.</p>
+    <a class="btn" href="#reservar" data-tipo="Termas (uso diario)">Reservar termas</a>
+  </div>
+</section>
+
+<section id="reservar" class="wrap">
+  <h2>Reservar</h2>
+  <p class="muted">Envíanos tu solicitud y te confirmamos disponibilidad y valor.</p>
+  <form id="f" class="form" novalidate>
+    <label>Qué quieres reservar
+      <select name="tipo" required>
+        <option>Habitación triple del lodge</option>
+        <option>Cabaña para dos</option>
+        <option>Cabaña para cuatro</option>
+        <option>Termas (uso diario)</option>
+      </select></label>
+    <label>Llegada<input type="date" name="desde" required></label>
+    <label>Salida<input type="date" name="hasta"></label>
+    <label>Adultos<input type="number" name="adultos" min="1" max="20" value="2" required></label>
+    <label>Niños<input type="number" name="ninos" min="0" max="20" value="0"></label>
+    <label class="full">Comentario<textarea name="nota" rows="2" maxlength="300"></textarea></label>
+    <p id="err" class="err full" role="alert"></p>
+    <button class="btn full" type="submit">Enviar solicitud</button>
+    <a id="motor" class="btn ghost full" hidden>Ver disponibilidad y precios en línea</a>
+  </form>
+</section>
+
+<section id="llegar" class="wrap">
+  <h2>Cómo llegar</h2>
+  <p>Curacautín, Región de La Araucanía, Chile. Dirección y ruta exacta: por confirmar con el establecimiento.</p>
+</section>
+
+<footer class="foot">
+  <p>Termas Cañón del Blanco · <a id="ig" href="https://www.instagram.com/canondelblanco/" rel="noopener" target="_blank">@canondelblanco</a></p>
+  <p class="muted">Sitio prototipo · GlobeArt</p>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
