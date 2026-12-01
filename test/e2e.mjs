@@ -1,0 +1,184 @@
+// Pruebas de extremo a extremo en Chrome sin cabeza (protocolo CDP, sin Playwright).
+// Cubre: carga sin errores ni recursos rotos, CSP, accesibilidad axe WCAG 2.2 AA, teclado del calendario,
+// validación, capacidad, flujo con y sin motor (disponible, sin disponibilidad, error, carga) y guía en modo oscuro.
+import { spawn } from 'node:child_process';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { serve } from './serve.mjs';
+
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const OUT = new URL('../test-results/', import.meta.url); mkdirSync(OUT, { recursive: true });
+
+// Motor simulado según el contrato GET /v1/availability (docs/02-design-system.md).
+let modo = 'ok';
+const api = (url, r) => {
+  const h = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
+  const send = () => {
+    if (modo === 'error') { r.writeHead(500, h); return r.end('{}'); }
+    const p = Object.fromEntries(url.searchParams);
+    r.writeHead(200, h);
+    r.end(JSON.stringify(modo === 'lleno' ? { available: false } : { available: true, units: 2, total: { amount: 180000, currency: 'CLP' }, echo: p }));
+  };
+  setTimeout(send, 400);
+};
+const s1 = await serve();
+const base1 = `http://127.0.0.1:${s1.address().port}`;
+const port2 = 18000 + Math.floor(Math.random() * 1000);
+const base2 = `http://127.0.0.1:${port2}`;
+const cfgMotor = readFileSync(new URL('../web/config.js', import.meta.url), 'utf8')
+  .replace("whatsapp: ''", "whatsapp: '56900000000'").replace("apiUrl: ''", `apiUrl: '${base2}/api'`);
+const s3 = await serve({ port: port2, api, config: cfgMotor });
+
+const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', 'about:blank'], { stdio: 'ignore' });
+let wsUrl;
+for (let i = 0; i < 60 && !wsUrl; i++) { await new Promise((r) => setTimeout(r, 200)); try { wsUrl = (await (await fetch('http://127.0.0.1:9334/json')).json()).find((x) => x.type === 'page')?.webSocketDebuggerUrl; } catch {} }
+const ws = new WebSocket(wsUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const pend = new Map(); let problemas = []; const waiters = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') problemas.push('JS: ' + m.params.exceptionDetails.exception?.description);
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') problemas.push('Consola: ' + m.params.entry.text);
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !m.params.response.url.includes('/api/')) problemas.push(`HTTP ${m.params.response.status} ${m.params.response.url}`);
+  if (m.method === 'Page.loadEventFired') waiters.splice(0).forEach((w) => w());
+};
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const key = async (k, code = k) => { await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: { ArrowRight: 39, ArrowDown: 40, ArrowLeft: 37, ArrowUp: 38, Enter: 13, Escape: 27, Tab: 9 }[k] || 0 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code }); };
+const load = async (url, w = 1280, h = 900, mobile = false) => {
+  await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+  problemas = []; const p = new Promise((r) => waiters.push(r)); await cdp('Page.navigate', { url }); await p; await sleep(300);
+  await ev(`window.__abiertos=[];window.open=(u)=>{window.__abiertos.push(u);return null}`);
+};
+const axe = async (ctx = 'document') => {
+  await sleep(400); // esperar fin de animaciones (opacidad en transición da falsos positivos)
+  await ev(AXE.includes('axe') && `if(!window.axe){${AXE}}`);
+  const v = await ev(`axe.run(${ctx},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes[0].target.join(' ')))`);
+  assert.deepEqual(v, []);
+};
+const shot = async (name) => { const r = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); writeFileSync(new URL(name, OUT), Buffer.from(r.result.data, 'base64')); };
+
+const res = [];
+const t = async (n, fn) => { try { await fn(); res.push(['OK   ', n]); } catch (e) { res.push(['FALLA', n + ' → ' + String(e.message).split('\n').slice(0, 6).join(' ')]); } };
+await cdp('Runtime.enable'); await cdp('Page.enable'); await cdp('Log.enable'); await cdp('Network.enable');
+// Las CSP violadas se reportan como error de consola: quedan capturadas en "problemas".
+
+/* ---------- Sitio sin motor (configuración real del repositorio) ---------- */
+await load(base1 + '/');
+await t('carga sin errores JS, sin violaciones CSP y sin recursos rotos', async () => { await sleep(500); assert.deepEqual(problemas, []); });
+await t('todas las imágenes cargan (incluidas diferidas)', async () => {
+  await ev(`document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')`); await sleep(800);
+  assert.equal(await ev(`[...document.images].filter(i=>!i.naturalWidth).map(i=>i.currentSrc).join()`), '');
+});
+await t('fuentes propias cargadas', async () => assert.equal(await ev(`document.fonts.ready.then(()=>document.fonts.check('16px "Young Serif"')&&document.fonts.check('16px "Atkinson Hyperlegible"'))`), true));
+await t('accesibilidad axe WCAG 2.2 AA · portada escritorio', () => axe());
+await shot('escritorio.jpg');
+await t('enviar sin fechas muestra error accesible y mueve el foco', async () => {
+  await ev(`document.getElementById('go').click()`);
+  assert.equal(await ev(`document.getElementById('b-fechas').getAttribute('aria-invalid')`), 'true');
+  assert.match(await ev(`document.getElementById('e-fechas').textContent`), /llegada/);
+  assert.equal(await ev(`document.activeElement.id`), 'b-fechas');
+});
+await t('calendario: se abre con foco en hoy y elige rango solo con teclado', async () => {
+  await ev(`document.getElementById('b-fechas').click()`); await sleep(100);
+  assert.equal(await ev(`document.activeElement.dataset.date`), await ev(`DS.fecha.iso(new Date())`));
+  await key('ArrowRight'); await key('Enter');
+  await key('ArrowDown'); await key('Enter');
+  assert.equal(await ev(`DS.fecha.noches(CDB.estado.desde,CDB.estado.hasta)`), 7);
+  assert.match(await ev(`document.getElementById('cal-resumen').textContent`), /7 noches/);
+});
+await t('accesibilidad axe · calendario abierto', () => axe());
+await shot('calendario.jpg');
+await t('Escape cierra el calendario y devuelve el foco', async () => {
+  await key('Escape');
+  assert.equal(await ev(`document.getElementById('p-fechas').hidden`), true);
+  assert.equal(await ev(`document.activeElement.id`), 'b-fechas');
+});
+await t('capacidad: cabaña para dos bloquea el tercer huésped', async () => {
+  await ev(`(()=>{const s=document.getElementById('tipo');s.value='CAB2';s.dispatchEvent(new Event('change'))})()`);
+  await ev(`document.getElementById('b-huespedes').click()`);
+  assert.equal(await ev(`document.querySelector('[data-step=adultos][data-d="1"]').disabled`), true);
+  assert.equal(await ev(`document.querySelector('[data-step=ninos][data-d="1"]').disabled`), true);
+});
+await t('accesibilidad axe · huéspedes abierto', () => axe());
+await t('sin motor: resumen y envío por Instagram (no hay WhatsApp configurado)', async () => {
+  await key('Escape');
+  await ev(`document.getElementById('go').click()`); await sleep(50);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Cabaña para dos/);
+  await ev(`document.getElementById('nota').value='Llegamos tarde'`);
+  await ev(`document.getElementById('enviar').click()`);
+  assert.match(await ev(`window.__abiertos[0]`), /^https:\/\/ig\.me\/m\/canondelblanco$/);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Solicitud lista/);
+});
+await t('accesibilidad axe · confirmación', () => axe());
+await t('termas: modo día único (sin salida)', async () => {
+  await ev(`document.querySelector('[data-elegir=TERMAS]').click()`); await sleep(150);
+  assert.equal(await ev(`document.getElementById('fechas-ph').textContent`), 'Día de visita');
+  await key('ArrowRight'); await key('Enter');
+  assert.equal(await ev(`CDB.estado.hasta`), null);
+  assert.deepEqual(await ev(`Object.keys(CDB.validar(CDB.estado))`), []);
+});
+await t('el mensaje no excede 300 caracteres de comentario', async () => assert.ok((await ev(`CDB.mensaje(CDB.estado,'x'.repeat(900)).length`)) < 450));
+
+/* ---------- Móvil ---------- */
+await load(base1 + '/', 390, 844, true);
+await t('móvil: menú accesible abre y cierra', async () => {
+  assert.equal(await ev(`document.getElementById('nav').hidden`), true);
+  await ev(`document.querySelector('.menu-btn').click()`);
+  assert.equal(await ev(`document.querySelector('.menu-btn').getAttribute('aria-expanded')`), 'true');
+  assert.equal(await ev(`document.getElementById('nav').hidden`), false);
+});
+await t('accesibilidad axe · móvil con menú abierto', () => axe());
+await t('móvil: sin desplazamiento horizontal', async () => assert.equal(await ev(`document.documentElement.scrollWidth<=innerWidth`), true));
+await t('móvil: objetivos táctiles ≥ 44 px en la reserva', async () => assert.equal(await ev(`[...document.querySelectorAll('#f button,#f select')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<44).length`), 0));
+await ev(`document.querySelector('.menu-btn').click()`); await shot('movil.jpg');
+
+/* ---------- Con motor simulado ---------- */
+const elegir = `(()=>{const s=document.getElementById('tipo');s.value='CAB4';s.dispatchEvent(new Event('change'));
+  CDB.estado.desde=DS.fecha.add(DS.fecha.iso(new Date()),10);CDB.estado.hasta=DS.fecha.add(CDB.estado.desde,2);CDB.estado.adultos=2;CDB.estado.ninos=2})()`;
+await load(base2 + '/');
+await t('motor: estado de carga visible y botón ocupado', async () => {
+  modo = 'ok'; await ev(elegir); await ev(`document.getElementById('go').click()`); await sleep(100);
+  assert.equal(await ev(`!!document.querySelector('#resultado [aria-busy=true]')`), true);
+  assert.equal(await ev(`document.getElementById('go').classList.contains('is-loading')`), true);
+});
+await t('motor: disponible muestra total en CLP y envía por WhatsApp', async () => {
+  await sleep(700);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Disponible/);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /\$\s?180\.000/);
+  await ev(`document.getElementById('enviar').click()`);
+  const u = await ev(`window.__abiertos[0]`);
+  assert.match(u, /^https:\/\/wa\.me\/56900000000\?text=/);
+  assert.match(decodeURIComponent(u), /Cabaña para cuatro.*2 noches.*Adultos: 2, niños: 2/);
+});
+await t('motor: sin disponibilidad ofrece alternativas', async () => {
+  modo = 'lleno'; await ev(`document.getElementById('go').click()`); await sleep(700);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /No quedan unidades/);
+});
+await t('accesibilidad axe · sin disponibilidad', () => axe());
+await t('motor: error del servidor permite reintentar o enviar igual', async () => {
+  modo = 'error'; await ev(`document.getElementById('go').click()`); await sleep(700);
+  assert.equal(await ev(`document.querySelector('#resultado [role=alert]')!==null`), true);
+  await ev(`document.getElementById('sin-motor').click()`);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Te confirmamos disponibilidad/);
+});
+
+/* ---------- Guía viva del Design System ---------- */
+await load(base1 + '/design-system.html');
+await t('guía: carga sin errores ni violaciones CSP', async () => { await sleep(300); assert.deepEqual(problemas, []); });
+await t('accesibilidad axe · guía modo claro', () => axe());
+await shot('guia-claro.jpg');
+await t('guía: modo oscuro se activa y persiste', async () => {
+  await ev(`document.getElementById('tema').click()`);
+  assert.equal(await ev(`document.documentElement.dataset.theme`), 'dark');
+  assert.equal(await ev(`localStorage.getItem('cdb-tema')`), 'dark');
+});
+await t('accesibilidad axe · guía modo oscuro', () => axe());
+await ev(`document.getElementById('g-admin').scrollIntoView({behavior:'instant'})`); await shot('guia-oscuro-admin.jpg');
+await ev(`localStorage.clear()`);
+
+for (const [s, n] of res) console.log(s, n);
+console.log(`\nE2E: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK · capturas en test-results/`);
+ws.close(); chrome.kill(); s1.close(); s3.close();
+process.exit(res.some((r) => r[0] === 'FALLA') ? 1 : 0);

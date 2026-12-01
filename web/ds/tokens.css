@@ -1,0 +1,54 @@
+/* Cañón del Blanco · Design System · Tokens (fuente única de verdad).
+   Nombres de color tomados del lugar: basalto del cañón, coihue y raulí del bosque,
+   agua termal, vapor. Contrastes verificados en test/contrast.mjs (WCAG 2.2 AA). */
+@font-face{font-family:"Young Serif";src:url(../fonts/young-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  /* Paleta base */
+  --basalto:#1C2320; --coihue:#26402F; --termal:#1F5F5A; --rauli:#9A4A24; --rauli-osc:#7E3B1B;
+  --vapor:#F6F3EE; --piedra:#E7E1D6; --ceniza:#5A615C; --linea:#7D857F; --blanco:#FFFFFF;
+  --ok:#2E6B3F; --error:#A3261B; --aviso:#7A5300;
+
+  /* Roles (los componentes solo usan roles, nunca la paleta base) */
+  --c-bg:var(--vapor); --c-surface:var(--blanco); --c-surface-2:var(--piedra);
+  --c-text:var(--basalto); --c-muted:var(--ceniza); --c-border:var(--linea); --c-divider:#D9D2C5;
+  --c-brand:var(--coihue); --c-on-brand:var(--blanco);
+  --c-action:var(--rauli); --c-action-hover:var(--rauli-osc); --c-on-action:var(--blanco);
+  --c-link:var(--termal); --c-focus:#1F5F5A;
+  --c-ok:var(--ok); --c-error:var(--error); --c-warn:var(--aviso);
+  --c-ok-bg:#E6F0E8; --c-error-bg:#F8E7E4; --c-warn-bg:#F6EEDC;
+
+  /* Tipografía: escala modular 1.25 */
+  --f-display:"Young Serif",Georgia,"Times New Roman",serif;
+  --f-text:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs-xs:.8rem; --fs-sm:.9rem; --fs-md:1.0625rem; --fs-lg:1.25rem; --fs-xl:1.563rem; --fs-2xl:1.953rem; --fs-3xl:clamp(2.2rem,5.5vw,3.815rem);
+  --lh-tight:1.12; --lh-text:1.6;
+
+  /* Espaciado: base 4 px, escala 4·8·12·16·24·32·48·64·96 */
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem; --s8:4rem; --s9:6rem;
+  --measure:62ch; --max:72rem;
+
+  /* Forma y profundidad: radios pequeños, una sola sombra sutil */
+  --r-sm:4px; --r-md:8px; --r-pill:999px;
+  --shadow:0 1px 2px rgb(28 35 32 / .08),0 4px 16px rgb(28 35 32 / .06);
+  --target:44px; /* objetivo táctil mínimo (WCAG 2.5.8 pide 24 px; usamos 44 px) */
+
+  /* Movimiento */
+  --t-fast:120ms; --t-med:220ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Modo oscuro: solo administración ([data-theme] en <html>) */
+[data-theme="dark"]{
+  --c-bg:#141917; --c-surface:#1D2320; --c-surface-2:#252C28;
+  --c-text:#E7E4DD; --c-muted:#A3AAA4; --c-border:#6B746E; --c-divider:#2F3732;
+  --c-brand:#8CC7A8; --c-on-brand:#141917;
+  --c-action:#E59A6C; --c-action-hover:#F0B48F; --c-on-action:#141917;
+  --c-link:#7CC4BE; --c-focus:#7CC4BE;
+  --c-ok:#7FCB93; --c-error:#F08A7E; --c-warn:#E3B45C;
+  --c-ok-bg:#1E3326; --c-error-bg:#3A2220; --c-warn-bg:#352B17;
+  --shadow:0 1px 2px rgb(0 0 0 / .4);
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){:root{--t-fast:0ms;--t-med:0ms}}

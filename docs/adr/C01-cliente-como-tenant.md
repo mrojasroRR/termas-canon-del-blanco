@@ -1,6 +1,6 @@
 # ADR-C01 Cañón del Blanco como tenant de la plataforma existente
 
-Estado: Aceptado · Fecha: 2026-12-01
+Estado: Reemplazado (01-dic-2026: el motor será un proyecto propio de Cañón del Blanco) · Fecha: 2026-12-01
 
 Contexto: existe una plataforma multi-tenant con RLS (`motor-reservas-github`, ADR-0004). Matías pidió no modificarla en esta intervención y guardar lo del cliente en otra carpeta.
 

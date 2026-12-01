@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-CL" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design System · Cañón del Blanco</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components.css">
+<link rel="stylesheet" href="ds/guide.css">
+</head>
+<body>
+<a class="skip" href="#principal">Ir al contenido</a>
+<header class="site-head is-scrolled">
+  <div class="container site-head__in">
+    <span class="logo"><svg aria-hidden="true"><use href="ds/icons.svg#logo"></use></svg><span>Design System</span></span>
+    <button class="btn btn--quiet btn--sm theme-toggle" type="button" id="tema" aria-pressed="false">
+      <svg class="i moon" aria-hidden="true"><use href="ds/icons.svg#moon"></use></svg><svg class="i sun" aria-hidden="true"><use href="ds/icons.svg#sun"></use></svg>
+      Modo oscuro</button>
+  </div>
+</header>
+<main id="principal" class="container guide">
+  <section aria-labelledby="g1"><h1 id="g1">Cañón del Blanco</h1>
+    <p class="lead">Basalto, bosque, agua termal y vapor. Una marca sobria que deja hablar a la fotografía. Documentación de decisiones: <code>docs/02-design-system.md</code>.</p></section>
+
+  <section aria-labelledby="g-color"><h2 id="g-color">Color</h2>
+    <p class="muted">Los componentes usan roles, no colores. Cambiar de tema solo reasigna roles.</p>
+    <ul class="swatches">
+      <li><span class="sw sw-basalto"></span><b>Basalto</b><code>#1C2320</code>Texto</li>
+      <li><span class="sw sw-coihue"></span><b>Coihue</b><code>#26402F</code>Marca</li>
+      <li><span class="sw sw-rauli"></span><b>Raulí</b><code>#9A4A24</code>Acción</li>
+      <li><span class="sw sw-termal"></span><b>Termal</b><code>#1F5F5A</code>Enlaces y foco</li>
+      <li><span class="sw sw-ceniza"></span><b>Ceniza</b><code>#5A615C</code>Texto secundario</li>
+      <li><span class="sw sw-piedra"></span><b>Piedra</b><code>#E7E1D6</code>Superficie 2</li>
+      <li><span class="sw sw-vapor"></span><b>Vapor</b><code>#F6F3EE</code>Fondo</li>
+    </ul></section>
+
+  <section aria-labelledby="g-tipo"><h2 id="g-tipo">Tipografía</h2>
+    <p class="specimen-d">Young Serif — títulos</p>
+    <p class="specimen-t">Atkinson Hyperlegible — texto, formularios y datos. Diseñada para máxima legibilidad: distingue I, l y 1; 0 y O.</p>
+    <table class="table scale"><caption>Escala 1,25</caption><tbody>
+      <tr><td>3XL</td><td class="s3">Título de portada</td></tr><tr><td>2XL</td><td class="s2">Título de sección</td></tr>
+      <tr><td>XL</td><td class="s1">Subtítulo</td></tr><tr><td>MD</td><td>Texto base 17 px, interlínea 1,6, máximo 62 caracteres</td></tr>
+      <tr><td>SM</td><td class="small">Ayudas, notas y tablas</td></tr></tbody></table></section>
+
+  <section aria-labelledby="g-esp"><h2 id="g-esp">Espaciado</h2>
+    <ul class="spaces"><li class="sp1">4</li><li class="sp2">8</li><li class="sp3">12</li><li class="sp4">16</li><li class="sp5">24</li><li class="sp6">32</li><li class="sp7">48</li><li class="sp8">64</li><li class="sp9">96</li></ul></section>
+
+  <section aria-labelledby="g-ico"><h2 id="g-ico">Iconografía</h2>
+    <ul class="icons" id="iconos"></ul></section>
+
+  <section aria-labelledby="g-btn"><h2 id="g-btn">Botones</h2>
+    <p class="cluster"><button class="btn" type="button">Acción principal</button><button class="btn btn--brand" type="button">Marca</button>
+      <button class="btn btn--quiet" type="button">Secundario</button><button class="btn" type="button" disabled>Deshabilitado</button>
+      <button class="btn" type="button" id="demo-carga">Probar carga</button></p>
+    <p class="muted small">Una sola acción principal (raulí) por vista. Mínimo 44 px de alto.</p></section>
+
+  <section aria-labelledby="g-form"><h2 id="g-form">Formularios</h2>
+    <div class="grid2">
+      <div class="field"><label class="label" for="d1">Nombre</label><input class="input" id="d1" autocomplete="name"><span class="hint">Como aparece en tu documento.</span></div>
+      <div class="field"><label class="label" for="d2">Correo</label><input class="input" id="d2" type="email" aria-invalid="true" aria-describedby="d2e" value="nombre@"><p class="field-error" id="d2e"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#alert"></use></svg>Revisa el correo: falta el dominio.</p></div>
+      <div class="field"><label class="label" for="d3">Alojamiento</label><select class="select" id="d3"><option>Cabaña para dos</option></select></div>
+      <div class="field"><span class="label">Huéspedes</span><div class="stepper"><span>Adultos</span><span class="stepper__ctl"><button class="stepper__btn" type="button" aria-label="Quitar" disabled>−</button><output class="stepper__val">1</output><button class="stepper__btn" type="button" aria-label="Agregar">+</button></span></div></div>
+    </div>
+    <p class="muted small">El error se dice con texto e ícono, no solo con color, y se enlaza con aria-describedby.</p></section>
+
+  <section aria-labelledby="g-cal"><h2 id="g-cal">Calendario</h2>
+    <div class="panel"><div id="demo-cal"></div><p class="small muted" id="demo-cal-out">Prueba con el teclado: flechas, Inicio, Fin, RePág, AvPág.</p></div></section>
+
+  <section aria-labelledby="g-est"><h2 id="g-est">Estados</h2>
+    <div class="stack">
+      <div class="alert alert--ok" role="status"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#check"></use></svg><p><strong>Confirmación.</strong> Solicitud enviada.</p></div>
+      <div class="alert alert--warn"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#info"></use></svg><p><strong>Aviso.</strong> Quedan pocas unidades.</p></div>
+      <div class="alert alert--error"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#alert"></use></svg><p><strong>Error.</strong> No pudimos consultar. Reintenta.</p></div>
+      <div class="panel stack" aria-busy="true"><span class="sr-only">Cargando</span><div class="skeleton w-40"></div><div class="skeleton"></div><div class="skeleton w-70"></div></div>
+      <p class="cluster"><span class="badge badge--ok">Confirmada</span><span class="badge badge--warn">Pendiente</span><span class="badge badge--error">Cancelada</span><span class="badge badge--muted">Bloqueada</span>
+      <button class="btn btn--quiet btn--sm" type="button" id="demo-toast">Mostrar aviso breve</button></p>
+    </div></section>
+
+  <section aria-labelledby="g-admin"><h2 id="g-admin">Administración</h2>
+    <p class="muted">Datos de ejemplo para mostrar componentes; no son datos del cliente. Cambia a modo oscuro arriba.</p>
+    <div class="kpis">
+      <div class="panel"><span class="small muted">Ocupación semana</span><strong class="kpi">—</strong></div>
+      <div class="panel"><span class="small muted">Solicitudes</span><strong class="kpi">—</strong></div>
+      <div class="panel"><span class="small muted">Termas hoy</span><strong class="kpi">—/33</strong></div>
+    </div>
+    <div class="table-wrap"><table class="table"><caption>Próximas llegadas (ejemplo)</caption>
+      <thead><tr><th scope="col">Código</th><th scope="col">Unidad</th><th scope="col">Llegada</th><th scope="col" class="num">Noches</th><th scope="col" class="num">Total</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        <tr><td>CDB-0001</td><td>Cabaña para dos</td><td>vie 12 dic</td><td class="num">2</td><td class="num">$ —</td><td><span class="badge badge--ok">Confirmada</span></td></tr>
+        <tr><td>CDB-0002</td><td>Lodge 3</td><td>sáb 13 dic</td><td class="num">1</td><td class="num">$ —</td><td><span class="badge badge--warn">Pendiente</span></td></tr>
+        <tr><td>CDB-0003</td><td>Cabaña para cuatro</td><td>dom 14 dic</td><td class="num">3</td><td class="num">$ —</td><td><span class="badge badge--error">Cancelada</span></td></tr>
+      </tbody></table></div>
+    <figure class="panel"><figcaption class="label">Unidades ocupadas por día (ejemplo)</figcaption>
+      <svg class="chart" viewBox="0 0 560 200" role="img" aria-labelledby="ch-t" id="chart"><title id="ch-t">Gráfico de barras de ejemplo: alojamiento y termas por día de la semana</title></svg>
+      <ul class="legend"><li><i class="k-brand"></i>Alojamiento (de 10)</li><li><i class="k-action"></i>Termas (de 33)</li></ul></figure>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="ds/calendar.js"></script>
+<script src="ds/guide.js"></script>
+</body>
+</html>

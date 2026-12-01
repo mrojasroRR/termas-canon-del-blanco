@@ -1,0 +1,13 @@
+{
+  "name": "termas-canon-del-blanco",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node test/contrast.mjs && node test/e2e.mjs",
+    "serve": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3"
+  }
+}
