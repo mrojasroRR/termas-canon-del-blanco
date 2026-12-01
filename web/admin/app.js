@@ -307,7 +307,7 @@
   V.estado = function () {
     var filas = [
       ['Catálogo y tarifas', 'Nombres, grupos, capacidades por unidad y tarifas del catálogo 2025, leídos de web/config.js y cotizados con web/precios.js (los mismos del sitio público)', 'real', 'Confirmar vigencia de precios 2025 y tarifas con niños'],
-      ['Inventario', '5 habitaciones del lodge, 4 cabañas para dos, 1 para cuatro; 33 unidades termales × ' + BI.HOTEL.nTurnos + ' turnos (' + BI.HOTEL.turnos.join(', ') + ')', 'real', 'Confirmar reparto por sector (hoy 9/8/8/8, provisorio) y cupo de camping (6 sitios supuestos)'],
+      ['Inventario', '5 habitaciones del lodge, 4 cabañas para dos, 1 para cuatro, ' + M.TIPO.CAMPING.unidades + ' sitios de camping; 33 unidades termales (9/8/8/8) × ' + BI.HOTEL.nTurnos + ' turnos (' + BI.HOTEL.turnos.join(', ') + ')', 'real', 'Confirmado por el cliente. Para agregar sitios de camping, subir unidades en config.js'],
       ['Reservas, clientes y presupuesto', fmt.n(D.reservas.length) + ' reservas, ' + fmt.n(D.huespedes.length) + ' clientes ficticios, ene 2025 – jun 2027; presupuesto y costos supuestos', 'sin', 'Base de reservas propia (PostgreSQL) o importación desde planillas del cliente'],
       ['Dashboard ejecutivo', 'Indicadores de termas (turnos), alojamiento (noches) y cabalgatas, comparación histórica, presupuesto, ritmo y resumen redactado', 'fun', 'Conectar a la API del motor (mismas fórmulas)'],
       ['Filtros globales', 'Período, comparación, producto, canal y segmento; se comparten por URL y aplican a todos los módulos', 'fun', 'Ninguno'],

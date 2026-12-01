@@ -16,13 +16,13 @@
   var prod = function (id) { return C.productos[id]; };
   var cot = function (id, pax, noches) { var q = P.cotizar(prod(id), pax, noches || 1, 0); return q ? q.monto : null; };
 
-  // Unidades: alojamiento por noche, termas por turno (3 al día). Camping no tiene cupo en config.js: 6 sitios es un SUPUESTO.
+  // Unidades: alojamiento por noche, termas por turno (3 al día). Todo sale de config.js (camping: 10 sitios ampliables ahí).
   var TURNOS = (C.horariosTermas || []).length || 3;
   var tipos = [
     { id: 'LODGE', clase: 'noche', unidades: prod('LODGE').unidades, max: 3, refPax: 2 },
     { id: 'CAB2', clase: 'noche', unidades: prod('CAB2').unidades, max: 2, refPax: 2 },
     { id: 'CAB4', clase: 'noche', unidades: prod('CAB4').unidades, max: 4, refPax: 4 },
-    { id: 'CAMPING', clase: 'noche', unidades: 6, max: 6, refPax: 2, supuesto: 'Cupo de camping no definido en el catálogo: 6 sitios supuestos' },
+    { id: 'CAMPING', clase: 'noche', unidades: prod('CAMPING').unidades, max: 6, refPax: 2 },
     { id: 'VACA_FUDRE', clase: 'turno', unidades: prod('VACA_FUDRE').unidades, max: 6, refPax: 2, sector: 'La Vaca' },
     { id: 'VACA_CAJON', clase: 'turno', unidades: prod('VACA_CAJON').unidades, max: 2, refPax: 2, sector: 'La Vaca' },
     { id: 'TORO_FUDRE', clase: 'turno', unidades: prod('TORO_FUDRE').unidades, max: 6, refPax: 2, sector: 'El Toro' },

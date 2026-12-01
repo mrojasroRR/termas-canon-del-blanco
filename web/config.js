@@ -2,7 +2,8 @@
 // Fuente de precios: "Catalogo Cañon del blanco V2.0" (PDF, 26-feb-2025). Valores referenciales en CLP:
 // se confirman por WhatsApp antes de reservar. Una regla sin precio = "consultar".
 // Regla: { p: personas (número o [mín, máx]), n: noches (solo alojamiento), monto, pp: true si es por persona, t: etiqueta }
-// unidades: inventario por producto. Termas: 33 en total, reparto proporcional PROVISORIO (9/8/8/8) hasta que el cliente lo confirme.
+// unidades: inventario por producto. Termas: 33 en total, reparto 9/8/8/8 confirmado por el cliente (01-dic-2026).
+// Camping: 10 sitios (01-dic-2026); para agregar más, subir 'unidades' en CAMPING.
 // Ajustes del 01-dic-2026 (fundamento en docs/comercial/): cabaña para 4 proporcional por persona-noche; camping coherente.
 window.CDB_CONFIG = {
   nombre: 'Valle Termal Cañón del Blanco',
@@ -54,7 +55,7 @@ window.CDB_CONFIG = {
       { p: [2, 4], n: 2, monto: 135000, pp: true, t: '2 noches, por persona (4 personas: $540.000)' }] },
     // Corregido: 1 persona 4 y 5 noches (catálogo: 135.000 y 121.500, menos que 3 noches) y 4 personas 5 noches (650.000 → 640.000)
     // para que cada noche adicional cueste igual o menos que la anterior y nunca baje el total.
-    CAMPING: { grupo: 'Alojamiento con termas', nombre: 'Camping', max: 6, tabla: true, precios: [
+    CAMPING: { grupo: 'Alojamiento con termas', nombre: 'Camping', max: 6, unidades: 10, tabla: true, precios: [
       { p: 1, n: 1, monto: 60000 }, { p: 1, n: 2, monto: 110000 }, { p: 1, n: 3, monto: 150000 }, { p: 1, n: 4, monto: 180000 }, { p: 1, n: 5, monto: 200000 },
       { p: 2, n: 1, monto: 90000 }, { p: 2, n: 2, monto: 170000 }, { p: 2, n: 3, monto: 240000 }, { p: 2, n: 4, monto: 300000 }, { p: 2, n: 5, monto: 350000 },
       { p: 3, n: 1, monto: 130000 }, { p: 3, n: 2, monto: 240000 }, { p: 3, n: 3, monto: 345000 }, { p: 3, n: 4, monto: 440000 }, { p: 3, n: 5, monto: 525000 },
