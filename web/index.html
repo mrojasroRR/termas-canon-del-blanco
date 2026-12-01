@@ -41,11 +41,46 @@
 
 <main id="principal">
   <section class="hero" aria-labelledby="h-hero">
-    <picture>
-      <source type="image/webp" srcset="img/valle-800.webp 800w, img/valle-1600.webp 1600w" sizes="100vw">
-      <img src="img/valle-1600.jpg" srcset="img/valle-800.jpg 800w, img/valle-1600.jpg 1600w" sizes="100vw"
-           alt="Vista aérea del valle del río Blanco entre bosques y montañas nevadas" width="1600" height="1067" fetchpriority="high">
-    </picture>
+    <div class="hero__slides" role="group" aria-roledescription="carrusel" aria-label="Fotos del valle">
+      <div class="hero__track" aria-live="off">
+        <picture class="hero__slide is-active" role="group" aria-roledescription="foto" aria-label="1 de 6">
+          <source type="image/webp" srcset="img/valle-800.webp 800w, img/valle-1600.webp 1600w" sizes="100vw">
+          <img src="img/valle-1600.jpg" srcset="img/valle-800.jpg 800w, img/valle-1600.jpg 1600w" sizes="100vw"
+               alt="Vista aérea del valle del río Blanco entre bosques y montañas nevadas" width="1600" height="1067" fetchpriority="high">
+        </picture>
+        <picture class="hero__slide" role="group" aria-roledescription="foto" aria-label="2 de 6" aria-hidden="true">
+          <source type="image/webp" srcset="img/piletas-480.webp 480w, img/piletas-960.webp 960w" sizes="100vw">
+          <img src="img/piletas-960.jpg" srcset="img/piletas-480.jpg 480w, img/piletas-960.jpg 960w" sizes="100vw" alt="Pileta termal de piedra en medio del bosque" width="960" height="1199" loading="lazy" decoding="async">
+        </picture>
+        <picture class="hero__slide" role="group" aria-roledescription="foto" aria-label="3 de 6" aria-hidden="true">
+          <source type="image/webp" srcset="img/la-vaca-480.webp 480w, img/la-vaca-960.webp 960w" sizes="100vw">
+          <img src="img/la-vaca-960.jpg" srcset="img/la-vaca-480.jpg 480w, img/la-vaca-960.jpg 960w" sizes="100vw" alt="Persona en un fudre de madera con agua termal rodeada de bosque" width="960" height="1440" loading="lazy" decoding="async">
+        </picture>
+        <picture class="hero__slide" role="group" aria-roledescription="foto" aria-label="4 de 6" aria-hidden="true">
+          <source type="image/webp" srcset="img/lodge-480.webp 480w, img/lodge-960.webp 960w" sizes="100vw">
+          <img src="img/lodge-960.jpg" srcset="img/lodge-480.jpg 480w, img/lodge-960.jpg 960w" sizes="100vw" alt="Lodge de madera con jardín y montaña nevada al fondo" width="960" height="1201" loading="lazy" decoding="async">
+        </picture>
+        <picture class="hero__slide" role="group" aria-roledescription="foto" aria-label="5 de 6" aria-hidden="true">
+          <source type="image/webp" srcset="img/cabalgata-480.webp 480w, img/cabalgata-960.webp 960w" sizes="100vw">
+          <img src="img/cabalgata-960.jpg" srcset="img/cabalgata-480.jpg 480w, img/cabalgata-960.jpg 960w" sizes="100vw" alt="Grupo cabalgando entre árboles con montañas al fondo" width="960" height="640" loading="lazy" decoding="async">
+        </picture>
+        <picture class="hero__slide" role="group" aria-roledescription="foto" aria-label="6 de 6" aria-hidden="true">
+          <source type="image/webp" srcset="img/camping-480.webp 480w, img/camping-960.webp 960w" sizes="100vw">
+          <img src="img/camping-960.jpg" srcset="img/camping-480.jpg 480w, img/camping-960.jpg 960w" sizes="100vw" alt="Zona de camping en pradera con bosque y montañas" width="960" height="640" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="hero__ctrl" hidden>
+        <button type="button" class="hero__pause" aria-label="Pausar fotos"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#pause"></use></svg></button>
+        <div class="hero__dots">
+          <button type="button" class="hero__dot" aria-label="Ver foto 1 de 6" aria-current="true"></button>
+          <button type="button" class="hero__dot" aria-label="Ver foto 2 de 6"></button>
+          <button type="button" class="hero__dot" aria-label="Ver foto 3 de 6"></button>
+          <button type="button" class="hero__dot" aria-label="Ver foto 4 de 6"></button>
+          <button type="button" class="hero__dot" aria-label="Ver foto 5 de 6"></button>
+          <button type="button" class="hero__dot" aria-label="Ver foto 6 de 6"></button>
+        </div>
+      </div>
+    </div>
     <div class="hero__text container">
       <p class="eyebrow">Curacautín · La Araucanía</p>
       <h1 id="h-hero">Valle Termal Cañón del Blanco</h1>
@@ -269,5 +304,6 @@
 <script src="precios.js"></script>
 <script src="ds/calendar.js"></script>
 <script src="app.js"></script>
+<script src="hero.js"></script>
 </body>
 </html>

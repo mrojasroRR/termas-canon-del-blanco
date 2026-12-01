@@ -85,6 +85,16 @@ await t('todas las imágenes cargan (incluidas diferidas)', async () => {
 });
 await t('fuentes propias cargadas', async () => assert.equal(await ev(`document.fonts.ready.then(()=>document.fonts.check('16px "Young Serif"')&&document.fonts.check('16px "Atkinson Hyperlegible"'))`), true));
 await t('accesibilidad axe WCAG 2.2 AA · portada escritorio', () => axe());
+await t('carrusel de portada: avanza en orden, puntos y pausa accesibles', async () => {
+  const r = await ev(`(async()=>{const H=window.CDBHero,q=s=>document.querySelector(s);
+    const ctrlVisible=!q('.hero__ctrl').hidden, n=document.querySelectorAll('.hero__slide').length, a0=H.actual();
+    document.querySelectorAll('.hero__dot')[2].click(); await new Promise(r=>setTimeout(r,50));
+    const tras=H.actual(), cur=q('.hero__dot[aria-current="true"]').getAttribute('aria-label'), ocultas=document.querySelectorAll('.hero__slide[aria-hidden="true"]').length;
+    H.ir(n-1); H.ir(H.actual()+1); const vuelta=H.actual();
+    q('.hero__pause').click(); const pausa=[H.pausado(),q('.hero__pause').getAttribute('aria-label'),q('.hero__track').getAttribute('aria-live')];
+    q('.hero__pause').click(); return {ctrlVisible,n,a0,tras,cur,ocultas,vuelta,pausa,reanuda:H.pausado()};})()`);
+  assert.deepEqual(r, { ctrlVisible: true, n: 6, a0: 0, tras: 2, cur: 'Ver foto 3 de 6', ocultas: 5, vuelta: 0, pausa: [true, 'Reanudar fotos', 'polite'], reanuda: false });
+});
 await shot('escritorio.jpg');
 await t('enviar sin fechas muestra error accesible y mueve el foco', async () => {
   await ev(`(()=>{const s=document.getElementById('tipo');s.value='LODGE';s.dispatchEvent(new Event('change'))})()`);
