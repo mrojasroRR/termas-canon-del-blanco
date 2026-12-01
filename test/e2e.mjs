@@ -2,7 +2,9 @@
 // Cubre: carga sin errores ni recursos rotos, CSP, accesibilidad axe WCAG 2.2 AA, teclado del calendario,
 // validación, capacidad, flujo con y sin motor (disponible, sin disponibilidad, error, carga) y guía en modo oscuro.
 import { spawn } from 'node:child_process';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 
@@ -29,9 +31,19 @@ const cfgMotor = readFileSync(new URL('../web/config.js', import.meta.url), 'utf
   .replace("apiUrl: ''", `apiUrl: '${base2}/api'`);
 const s3 = await serve({ port: port2, api, config: cfgMotor });
 
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', 'about:blank'], { stdio: 'ignore' });
+// Chrome con perfil temporal; en CI el arranque puede tardar más y a veces no abre pestaña: se crea una.
+const perfil = mkdtempSync(join(tmpdir(), 'cdb-chrome-'));
+const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--no-first-run', `--user-data-dir=${perfil}`, '--remote-debugging-port=9334', 'about:blank'], { stdio: 'ignore' });
 let wsUrl;
-for (let i = 0; i < 60 && !wsUrl; i++) { await new Promise((r) => setTimeout(r, 200)); try { wsUrl = (await (await fetch('http://127.0.0.1:9334/json')).json()).find((x) => x.type === 'page')?.webSocketDebuggerUrl; } catch {} }
+for (let i = 0; i < 150 && !wsUrl; i++) {
+  await new Promise((r) => setTimeout(r, 200));
+  try {
+    const lista = await (await fetch('http://127.0.0.1:9334/json')).json();
+    wsUrl = lista.find((x) => x.type === 'page')?.webSocketDebuggerUrl;
+    if (!wsUrl && i > 10) wsUrl = (await (await fetch('http://127.0.0.1:9334/json/new?about:blank', { method: 'PUT' })).json()).webSocketDebuggerUrl;
+  } catch {}
+}
+if (!wsUrl) { console.error('No se pudo conectar con Chrome en 30 s'); process.exit(1); }
 const ws = new WebSocket(wsUrl); await new Promise((r) => (ws.onopen = r));
 let id = 0; const pend = new Map(); let problemas = []; const waiters = [];
 ws.onmessage = (e) => {
