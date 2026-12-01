@@ -1,0 +1,23 @@
+/* Estilos solo de la guía viva. */
+.guide>section{padding-block:var(--s7);border-top:1px solid var(--c-divider)} .guide>section:first-child{border:0}
+.lead{font-size:var(--fs-lg)}
+code{font-size:.9em;background:var(--c-surface-2);padding:1px 4px;border-radius:var(--r-sm)}
+.swatches{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:var(--s4)}
+.swatches li{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-sm)}
+.sw{height:4.5rem;border-radius:var(--r-md);border:1px solid var(--c-divider);margin-bottom:var(--s2)}
+.sw-basalto{background:var(--basalto)}.sw-rio{background:var(--rio)}.sw-coihue{background:var(--coihue)}.sw-rauli{background:var(--rauli)}.sw-termal{background:var(--termal)}.sw-ceniza{background:var(--ceniza)}.sw-piedra{background:var(--piedra)}.sw-vapor{background:var(--vapor)}
+.specimen-d{font:var(--fs-2xl)/1.2 var(--f-display)} .specimen-t{font-size:var(--fs-lg)}
+.scale .s3{font:var(--fs-3xl)/1.1 var(--f-display)} .scale .s2{font:var(--fs-2xl)/1.1 var(--f-display)} .scale .s1{font:var(--fs-xl)/1.1 var(--f-display)}
+.scale td{white-space:normal}
+.spaces{list-style:none;padding:0;display:flex;align-items:flex-end;gap:var(--s4);flex-wrap:wrap}
+.spaces li{background:var(--c-brand);color:var(--c-on-brand);font-size:var(--fs-xs);display:grid;place-items:end center;width:2.2rem}
+.sp1{height:.25rem}.sp2{height:.5rem}.sp3{height:.75rem}.sp4{height:1rem}.sp5{height:1.5rem}.sp6{height:2rem}.sp7{height:3rem}.sp8{height:4rem}.sp9{height:6rem}
+.spaces li{padding-top:1.2rem;box-sizing:content-box}
+.icons{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:var(--s3)}
+.icons li{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s3);border:1px solid var(--c-divider);border-radius:var(--r-md);font-size:var(--fs-xs)}
+.icons .i{width:28px;height:28px}
+.grid2{display:grid;gap:var(--s5)} @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+.kpis{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-bottom:var(--s5)}
+.kpi{display:block;font:var(--fs-2xl)/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+figure{margin:var(--s5) 0 0}
+.k-brand{--k:var(--c-brand)} .k-action{--k:var(--c-action)}

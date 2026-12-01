@@ -1,5 +1,5 @@
 # Blueprint de Render: sitio público de Termas Cañón del Blanco (estático, plan gratuito).
-# El motor de reservas se despliega aparte desde motor-reservas-github (ver docs/01-documento-maestro.md §7).
+# Al activar apiUrl en web/config.js, agregar el origen del motor a connect-src en la CSP.
 services:
   - type: web
     name: canon-del-blanco-web
@@ -15,6 +15,9 @@ services:
       - path: /*
         name: Referrer-Policy
         value: strict-origin-when-cross-origin
+      - path: /design-system.html
+        name: X-Robots-Tag
+        value: noindex
       - path: /*
         name: Content-Security-Policy
         value: "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'"

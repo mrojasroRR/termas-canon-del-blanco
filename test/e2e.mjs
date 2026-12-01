@@ -1,0 +1,262 @@
+// Pruebas de extremo a extremo en Chrome sin cabeza (protocolo CDP, sin Playwright).
+// Cubre: carga sin errores ni recursos rotos, CSP, accesibilidad axe WCAG 2.2 AA, teclado del calendario,
+// validación, capacidad, flujo con y sin motor (disponible, sin disponibilidad, error, carga) y guía en modo oscuro.
+import { spawn } from 'node:child_process';
+import { readFileSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { serve } from './serve.mjs';
+
+const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+const OUT = new URL('../test-results/', import.meta.url); mkdirSync(OUT, { recursive: true });
+
+// Motor simulado según el contrato GET /v1/availability (docs/02-design-system.md).
+let modo = 'ok';
+const api = (url, r) => {
+  const h = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
+  const send = () => {
+    if (modo === 'error') { r.writeHead(500, h); return r.end('{}'); }
+    const p = Object.fromEntries(url.searchParams);
+    r.writeHead(200, h);
+    r.end(JSON.stringify(modo === 'lleno' ? { available: false } : { available: true, units: 2, total: { amount: 180000, currency: 'CLP' }, echo: p }));
+  };
+  setTimeout(send, 400);
+};
+const s1 = await serve();
+const base1 = `http://127.0.0.1:${s1.address().port}`;
+const port2 = 18000 + Math.floor(Math.random() * 1000);
+const base2 = `http://127.0.0.1:${port2}`;
+const cfgMotor = readFileSync(new URL('../web/config.js', import.meta.url), 'utf8')
+  .replace("apiUrl: ''", `apiUrl: '${base2}/api'`);
+const s3 = await serve({ port: port2, api, config: cfgMotor });
+
+// Chrome con perfil temporal; en CI el arranque puede tardar más y a veces no abre pestaña: se crea una.
+const perfil = mkdtempSync(join(tmpdir(), 'cdb-chrome-'));
+const chrome = spawn(process.env.CHROME_BIN || 'google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--no-first-run', `--user-data-dir=${perfil}`, '--remote-debugging-port=9334', 'about:blank'], { stdio: 'ignore' });
+let wsUrl;
+for (let i = 0; i < 150 && !wsUrl; i++) {
+  await new Promise((r) => setTimeout(r, 200));
+  try {
+    const lista = await (await fetch('http://127.0.0.1:9334/json')).json();
+    wsUrl = lista.find((x) => x.type === 'page')?.webSocketDebuggerUrl;
+    if (!wsUrl && i > 10) wsUrl = (await (await fetch('http://127.0.0.1:9334/json/new?about:blank', { method: 'PUT' })).json()).webSocketDebuggerUrl;
+  } catch {}
+}
+if (!wsUrl) { console.error('No se pudo conectar con Chrome en 30 s'); process.exit(1); }
+const ws = new WebSocket(wsUrl); await new Promise((r) => (ws.onopen = r));
+let id = 0; const pend = new Map(); let problemas = []; const waiters = [];
+ws.onmessage = (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') problemas.push('JS: ' + m.params.exceptionDetails.exception?.description);
+  if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') problemas.push('Consola: ' + m.params.entry.text);
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !m.params.response.url.includes('/api/')) problemas.push(`HTTP ${m.params.response.status} ${m.params.response.url}`);
+  if (m.method === 'Page.loadEventFired') waiters.splice(0).forEach((w) => w());
+};
+const cdp = (method, params = {}) => new Promise((r) => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description); return r.result.result.value; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const key = async (k, code = k) => { await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: { ArrowRight: 39, ArrowDown: 40, ArrowLeft: 37, ArrowUp: 38, Enter: 13, Escape: 27, Tab: 9 }[k] || 0 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code }); };
+const load = async (url, w = 1280, h = 900, mobile = false) => {
+  await cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+  problemas = []; const p = new Promise((r) => waiters.push(r)); await cdp('Page.navigate', { url }); await p; await sleep(300);
+  await ev(`window.__abiertos=[];window.open=(u)=>{window.__abiertos.push(u);return null}`);
+};
+const axe = async (ctx = 'document') => {
+  await sleep(400); // esperar fin de animaciones (opacidad en transición da falsos positivos)
+  await ev(AXE.includes('axe') && `if(!window.axe){${AXE}}`);
+  const v = await ev(`axe.run(${ctx},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(r=>r.violations.map(v=>v.id+' ('+v.nodes.length+'): '+v.nodes[0].target.join(' ')))`);
+  assert.deepEqual(v, []);
+};
+const shot = async (name) => { const r = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); writeFileSync(new URL(name, OUT), Buffer.from(r.result.data, 'base64')); };
+
+const res = [];
+const t = async (n, fn) => { try { await fn(); res.push(['OK   ', n]); } catch (e) { res.push(['FALLA', n + ' → ' + String(e.message).split('\n').slice(0, 6).join(' ')]); } };
+await cdp('Runtime.enable'); await cdp('Page.enable'); await cdp('Log.enable'); await cdp('Network.enable');
+// Las CSP violadas se reportan como error de consola: quedan capturadas en "problemas".
+
+/* ---------- Sitio sin motor (configuración real del repositorio) ---------- */
+await load(base1 + '/');
+await t('carga sin errores JS, sin violaciones CSP y sin recursos rotos', async () => { await sleep(500); assert.deepEqual(problemas, []); });
+await t('todas las imágenes cargan (incluidas diferidas)', async () => {
+  await ev(`document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager')`); await sleep(800);
+  assert.equal(await ev(`[...document.images].filter(i=>!i.naturalWidth).map(i=>i.currentSrc).join()`), '');
+});
+await t('fuentes propias cargadas', async () => assert.equal(await ev(`document.fonts.ready.then(()=>document.fonts.check('16px "Young Serif"')&&document.fonts.check('16px "Atkinson Hyperlegible"'))`), true));
+await t('accesibilidad axe WCAG 2.2 AA · portada escritorio', () => axe());
+await t('carrusel de portada: avanza en orden, puntos y pausa accesibles', async () => {
+  const r = await ev(`(async()=>{const H=window.CDBHero,q=s=>document.querySelector(s);
+    const ctrlVisible=!q('.hero__ctrl').hidden, n=document.querySelectorAll('.hero__slide').length, a0=H.actual();
+    document.querySelectorAll('.hero__dot')[2].click(); await new Promise(r=>setTimeout(r,50));
+    const tras=H.actual(), cur=q('.hero__dot[aria-current="true"]').getAttribute('aria-label'), ocultas=document.querySelectorAll('.hero__slide[aria-hidden="true"]').length;
+    H.ir(n-1); H.ir(H.actual()+1); const vuelta=H.actual();
+    q('.hero__pause').click(); const pausa=[H.pausado(),q('.hero__pause').getAttribute('aria-label'),q('.hero__track').getAttribute('aria-live')];
+    q('.hero__pause').click(); return {ctrlVisible,n,a0,tras,cur,ocultas,vuelta,pausa,reanuda:H.pausado()};})()`);
+  assert.deepEqual(r, { ctrlVisible: true, n: 6, a0: 0, tras: 2, cur: 'Ver foto 3 de 6', ocultas: 5, vuelta: 0, pausa: [true, 'Reanudar fotos', 'polite'], reanuda: false });
+});
+await shot('escritorio.jpg');
+await t('enviar sin fechas muestra error accesible y mueve el foco', async () => {
+  await ev(`(()=>{const s=document.getElementById('tipo');s.value='LODGE';s.dispatchEvent(new Event('change'))})()`);
+  await ev(`document.getElementById('go').click()`);
+  assert.equal(await ev(`document.getElementById('b-fechas').getAttribute('aria-invalid')`), 'true');
+  assert.match(await ev(`document.getElementById('e-fechas').textContent`), /llegada/);
+  assert.equal(await ev(`document.activeElement.id`), 'b-fechas');
+});
+await t('calendario: se abre con foco en hoy y elige rango solo con teclado', async () => {
+  await ev(`document.getElementById('b-fechas').click()`); await sleep(100);
+  assert.equal(await ev(`document.activeElement.dataset.date`), await ev(`DS.fecha.iso(new Date())`));
+  await key('ArrowRight'); await key('Enter');
+  await key('ArrowDown'); await key('Enter');
+  assert.equal(await ev(`DS.fecha.noches(CDB.estado.desde,CDB.estado.hasta)`), 7);
+  assert.match(await ev(`document.getElementById('cal-resumen').textContent`), /7 noches/);
+});
+await t('accesibilidad axe · calendario abierto', () => axe());
+await shot('calendario.jpg');
+await t('Escape cierra el calendario y devuelve el foco', async () => {
+  await key('Escape');
+  assert.equal(await ev(`document.getElementById('p-fechas').hidden`), true);
+  assert.equal(await ev(`document.activeElement.id`), 'b-fechas');
+});
+await t('capacidad: cabaña para dos bloquea el tercer huésped', async () => {
+  await ev(`(()=>{const s=document.getElementById('tipo');s.value='CAB2';s.dispatchEvent(new Event('change'))})()`);
+  await ev(`document.getElementById('b-huespedes').click()`);
+  assert.equal(await ev(`document.querySelector('[data-step=adultos][data-d="1"]').disabled`), true);
+  assert.equal(await ev(`document.querySelector('[data-step=ninos][data-d="1"]').disabled`), true);
+});
+await t('accesibilidad axe · huéspedes abierto', () => axe());
+await t('sin motor: resumen y envío por WhatsApp del cliente', async () => {
+  await key('Escape');
+  await ev(`document.getElementById('go').click()`); await sleep(50);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Cabaña para dos/);
+  await ev(`document.getElementById('nota').value='Llegamos tarde'`);
+  await ev(`document.getElementById('enviar').click()`);
+  assert.match(await ev(`window.__abiertos[0]`), /^https:\/\/wa\.me\/56976684925\?text=.*Llegamos%20tarde/);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Solicitud lista/);
+});
+await t('accesibilidad axe · confirmación', () => axe());
+await t('termas: modo día único con turno', async () => {
+  await ev(`document.querySelector('[data-elegir=PILETA]').click()`); await sleep(150);
+  assert.equal(await ev(`document.getElementById('campo-horario').hidden`), false);
+  assert.equal(await ev(`document.getElementById('fechas-ph').textContent`), 'Día de visita');
+  await key('ArrowRight'); await key('Enter');
+  assert.equal(await ev(`CDB.estado.hasta`), null);
+  assert.deepEqual(await ev(`Object.keys(CDB.validar(CDB.estado))`), []);
+  await key('Escape'); await ev(`document.getElementById('go').click()`); await sleep(50);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Turno11:00 a 15:00.*Valor referencial\$\s?70\.000/);
+  assert.match(await ev(`CDB.mensaje(CDB.estado,'')`), /Pileta termal\. Día .*Turno 11:00 a 15:00\. Adultos: 2/);
+});
+await t('precios: lodge doble 2 noches = $210.000 , 3 noches con noche extra y con niños queda a confirmar', async () => {
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,0).monto`), 210000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,1)`), null);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0).monto`), 290000); // noche extra = 80.000
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.VACA_FUDRE,4,1,0).monto`), 96000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB_SENALADA,2,1,0).monto`), 86000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,1,1,0)`), null);
+});
+await t('precios corregidos: cabaña para 4 proporcional y camping coherente', async () => {
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,1,0).monto`), 340000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,2,0).monto`), 540000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,3,1,0).monto`), 255000);
+  // Camping: el total sube con las noches y con las personas, y cada noche extra cuesta igual o menos que la anterior.
+  const malos = await ev(`(()=>{const c=CDB_CONFIG.productos.CAMPING,P=(p,n)=>Precios.cotizar(c,p,n,0).monto,m=[];
+    for(let p=1;p<=6;p++)for(let n=1;n<=5;n++){if(n>1&&P(p,n)<=P(p,n-1))m.push('total '+p+'p'+n+'n');
+      if(n>2&&P(p,n)-P(p,n-1)>P(p,n-1)-P(p,n-2))m.push('marginal '+p+'p'+n+'n');if(p>1&&P(p,n)<=P(p-1,n))m.push('personas '+p+'p'+n+'n')}return m})()`);
+  assert.deepEqual(malos, []);
+  assert.equal(await ev(`[...Object.values(CDB_CONFIG.productos)].filter(p=>p.grupo==='Termas por el día').reduce((a,p)=>a+p.unidades,0)`), 33);
+});
+await t('precio dinámico: desactivado = catálogo; activado aplica temporada, fin de semana, piso/techo y redondeo', async () => {
+  const P = (expr) => ev(`(()=>{const d=JSON.parse(JSON.stringify(CDB_CONFIG.dinamica));d.activa=true;return ${expr}})()`);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-01-15').monto`), 170000);
+  // vie 15-ene-2027: verano 1.15 × viernes 1.10 = 1.265 → 215.050 → 215.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-01-15','2026-12-01',d).monto`), 215000);
+  // mar 13-abr-2027 (baja, media semana): 0.90 → 153.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,1,0,'2027-04-13','2026-12-01',d).monto`), 153000);
+  // 2 noches vie+sáb en abril: factor 1.10 cada una → 270.000 × 1.10 = 297.000
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.CAB2,2,2,0,'2027-04-16','2026-12-01',d).monto`), 297000);
+  // termas mismo día en media semana baja: 0.90 × 0.90 = 0.81 → piso 0.85 → 70.000 × 0.85 = 59.500 → 60.000 (redondeo a mil)
+  assert.equal(await P(`Precios.cotizar(CDB_CONFIG.productos.PILETA,2,1,0,'2027-04-13','2027-04-13',d).monto`), 60000);
+});
+await t('sin precios fijos publicados: el valor solo lo da el buscador', async () => {
+  assert.equal(await ev(`document.querySelectorAll('[data-precios],#tabla-camping,#tabla-cabalgatas').length`), 0);
+  assert.equal(await ev(`/\$\s?\d{2,3}\.\d{3}/.test(document.querySelector('main').innerText)`), false);
+  assert.equal(await ev(`document.querySelectorAll('#lista-cabalgatas li [data-elegir]').length`), 3);
+});
+await t('tope de 10 noches: validación y calendario bloquean días más allá', async () => {
+  const r = await ev(`(()=>{const s=Object.assign({},CDB.estado,{tipo:'LODGE',adultos:2,ninos:0});const d=x=>{const t=new Date();t.setDate(t.getDate()+x);return t.toISOString().slice(0,10)};
+    s.desde=d(5);s.hasta=d(16);const e11=CDB.validar(s).fechas||'';s.hasta=d(15);const e10=CDB.validar(s).fechas||'';return [e11,e10];})()`);
+  assert.match(r[0], /Máximo 10 noches/); assert.equal(r[1], '');
+  const box = await ev(`(()=>{const el=document.createElement('div');document.body.appendChild(el);const c=DS.calendar(el,{mode:'range',min:'2030-01-01',maxNights:10});
+    el.querySelector('[data-date="2030-01-05"]').click();const a=el.querySelector('[data-date="2030-01-15"]').getAttribute('aria-disabled'),b=el.querySelector('[data-date="2030-01-16"]').getAttribute('aria-disabled');el.remove();return [a,b];})()`);
+  assert.deepEqual(box, [null, 'true']);
+});
+await t('estadías largas: 30 noches en lodge y camping se cotizan con la última noche adicional del catálogo', async () => {
+  const r = await ev(`(()=>{const U=CDB_CONFIG.productos,q=(k,p,n)=>{const x=Precios.cotizar(U[k],p,n,0,null,null,{activa:false});return x&&x.monto};
+    return [q('LODGE',2,30),q('LODGE',1,30),q('CAMPING',1,30),q('CAMPING',4,6),q('CAB4',4,30),q('CAB2',2,3),q('LODGE',2,2)];})()`);
+  // lodge 2p: 210.000 + 28×80.000 · lodge 1p: 160.000 + 28×65.000 · camping 1p: 200.000 + 25×20.000
+  // camping 4p 6 noches: 640.000 + 100.000 · cabaña 4: 4×(135.000 + 28×50.000) · cabaña 2: 270.000 + 100.000 · sin cambio dentro del catálogo
+  assert.deepEqual(r, [2450000, 1980000, 700000, 740000, 6140000, 370000, 210000]);
+});
+await t('el mensaje no excede 300 caracteres de comentario', async () => assert.ok((await ev(`CDB.mensaje(CDB.estado,'x'.repeat(900)).length`)) < 450));
+
+/* ---------- Móvil ---------- */
+await load(base1 + '/', 390, 844, true);
+await t('móvil: menú accesible abre y cierra', async () => {
+  assert.equal(await ev(`document.getElementById('nav').hidden`), true);
+  await ev(`document.querySelector('.menu-btn').click()`);
+  assert.equal(await ev(`document.querySelector('.menu-btn').getAttribute('aria-expanded')`), 'true');
+  assert.equal(await ev(`document.getElementById('nav').hidden`), false);
+});
+await t('accesibilidad axe · móvil con menú abierto', () => axe());
+await t('móvil: sin desplazamiento horizontal', async () => assert.equal(await ev(`document.documentElement.scrollWidth<=innerWidth`), true));
+await t('móvil: objetivos táctiles ≥ 44 px en la reserva', async () => assert.equal(await ev(`[...document.querySelectorAll('#f button,#f select')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<44).length`), 0));
+await ev(`document.querySelector('.menu-btn').click()`); await shot('movil.jpg');
+
+/* ---------- Con motor simulado ---------- */
+const elegir = `(()=>{const s=document.getElementById('tipo');s.value='CAB4';s.dispatchEvent(new Event('change'));
+  CDB.estado.desde=DS.fecha.add(DS.fecha.iso(new Date()),10);CDB.estado.hasta=DS.fecha.add(CDB.estado.desde,2);CDB.estado.adultos=2;CDB.estado.ninos=2})()`;
+await load(base2 + '/');
+await t('motor: estado de carga visible y botón ocupado', async () => {
+  modo = 'ok'; await ev(elegir); await ev(`document.getElementById('go').click()`); await sleep(100);
+  assert.equal(await ev(`!!document.querySelector('#resultado [aria-busy=true]')`), true);
+  assert.equal(await ev(`document.getElementById('go').classList.contains('is-loading')`), true);
+});
+await t('motor: disponible muestra total en CLP y envía por WhatsApp', async () => {
+  await sleep(700);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Disponible/);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /\$\s?180\.000/);
+  await ev(`document.getElementById('enviar').click()`);
+  const u = await ev(`window.__abiertos[0]`);
+  assert.match(u, /^https:\/\/wa\.me\/56976684925\?text=/);
+  assert.match(decodeURIComponent(u), /Cabaña para cuatro.*2 noches.*Adultos: 2, niños: 2/);
+});
+await t('motor: sin disponibilidad ofrece alternativas', async () => {
+  modo = 'lleno'; await ev(`document.getElementById('go').click()`); await sleep(700);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /No quedan unidades/);
+});
+await t('accesibilidad axe · sin disponibilidad', () => axe());
+await t('motor: error del servidor permite reintentar o enviar igual', async () => {
+  modo = 'error'; await ev(`document.getElementById('go').click()`); await sleep(700);
+  assert.equal(await ev(`document.querySelector('#resultado [role=alert]')!==null`), true);
+  await ev(`document.getElementById('sin-motor').click()`);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Te confirmamos disponibilidad/);
+});
+
+/* ---------- Guía viva del Design System ---------- */
+await load(base1 + '/design-system.html');
+await t('guía: carga sin errores ni violaciones CSP', async () => { await sleep(300); assert.deepEqual(problemas, []); });
+await t('accesibilidad axe · guía modo claro', () => axe());
+await shot('guia-claro.jpg');
+await t('guía: modo oscuro se activa y persiste', async () => {
+  await ev(`document.getElementById('tema').click()`);
+  assert.equal(await ev(`document.documentElement.dataset.theme`), 'dark');
+  assert.equal(await ev(`localStorage.getItem('cdb-tema')`), 'dark');
+});
+await t('accesibilidad axe · guía modo oscuro', () => axe());
+await ev(`document.getElementById('g-admin').scrollIntoView({behavior:'instant'})`); await shot('guia-oscuro-admin.jpg');
+await ev(`localStorage.clear()`);
+
+for (const [s, n] of res) console.log(s, n);
+console.log(`\nE2E: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK · capturas en test-results/`);
+ws.close(); chrome.kill(); s1.close(); s3.close();
+process.exit(res.some((r) => r[0] === 'FALLA') ? 1 : 0);
