@@ -23,3 +23,10 @@ El Centro de Dirección vivía en `web/admin/`, publicado por el sitio estático
 - Costo: el plan gratuito de Render suspende el servicio tras 15 minutos sin uso, así que el primer ingreso tarda cerca de un minuto. El plan Starter (US$7/mes) lo evita. El sitio público no se ve afectado.
 - Cerrar sesión borra la cookie del navegador. Como la sesión no se guarda en servidor, una cookie copiada vale hasta su vencimiento (8 h). Si se roba, se cambia `SESSION_SECRET` y se invalidan todas las sesiones.
 - Al llegar la API real del motor, el login migra al módulo de autenticación del motor (ADR-0014) sin cambiar la experiencia.
+
+## Enmienda (01-dic-2026): modo prototipo sin código
+
+Por decisión del cliente, mientras el panel muestre solo datos sintéticos el ingreso es con correo y clave, sin código TOTP.
+- `EXIGIR_CODIGO=no` en `render.yaml` desactiva el código. Con `si` vuelve a exigirse, y un administrador sin secreto TOTP no puede entrar.
+- `ADMIN_USUARIOS` también acepta `correo:clave` escrito directo en Render (clave de 8 caracteres o más, sin comas). Al arrancar se convierte a hash PBKDF2 en memoria. La clave queda guardada en Render como variable secreta, no en el repositorio.
+- Antes de cargar datos reales: `EXIGIR_CODIGO=si` y administradores creados en `/alta`.

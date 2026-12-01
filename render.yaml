@@ -37,5 +37,7 @@ services:
         value: "22"
       - key: SESSION_SECRET
         generateValue: true
-      - key: ADMIN_USUARIOS # líneas generadas en /alta del propio panel, separadas por coma
+      - key: EXIGIR_CODIGO # "no" mientras sea prototipo: solo correo y clave. Con datos reales, "si" (código TOTP, ADR-C06)
+        value: "no"
+      - key: ADMIN_USUARIOS # correo:clave (prototipo) o líneas de /alta; varios separados por coma
         sync: false
