@@ -18,6 +18,9 @@ services:
       - path: /design-system.html
         name: X-Robots-Tag
         value: noindex
+      - path: /admin/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
       - path: /*
         name: Content-Security-Policy
         value: "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'"

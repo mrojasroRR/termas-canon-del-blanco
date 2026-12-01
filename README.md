@@ -7,6 +7,7 @@ Inventario: 5 habitaciones del lodge (hasta 3 personas), 4 cabañas para 2, 1 ca
 | Carpeta | Contenido |
 | --- | --- |
 | `web/` | Sitio público estático. `web/config.js` es lo único que se edita por cliente |
+| `web/admin/` | Centro de Dirección (backoffice de inteligencia) con hotel ficticio y datos sintéticos. Ver `docs/03-centro-de-direccion.md` |
 | `web/ds/` | Design System: tokens, componentes, calendario, íconos. Guía viva en `/design-system.html` |
 | `test/` | Contraste WCAG, e2e en Chrome con axe-core, servidor local con la CSP de producción |
 | `docs/` | Documento maestro, Design System, ADR. `docs/archivo/` guarda lo descartado |
@@ -16,8 +17,8 @@ Inventario: 5 habitaciones del lodge (hasta 3 personas), 4 cabañas para 2, 1 ca
 
 ```
 npm install          # solo instala axe-core para las pruebas
-npm test             # contraste + e2e (requiere Node 22 y google-chrome)
-npm run serve        # http://127.0.0.1:8080
+npm test             # contraste + motor BI + e2e (requiere Node 22 y google-chrome)
+npm run serve        # http://127.0.0.1:8080 · Centro de Dirección en /admin/
 ```
 
 ## Pendiente del cliente

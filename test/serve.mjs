@@ -6,7 +6,7 @@ import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../web/', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
 export const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'";
 
 export function serve({ port = 0, config = null, api = null } = {}) {
@@ -15,7 +15,8 @@ export function serve({ port = 0, config = null, api = null } = {}) {
       const url = new URL(q.url, 'http://x');
       if (api && url.pathname.startsWith('/api/')) return api(url, r);
       if (config && url.pathname === '/config.js') { r.writeHead(200, { 'content-type': types['.js'] }); return r.end(config); }
-      const p = normalize(join(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
+      const ruta = decodeURIComponent(url.pathname);
+      const p = normalize(join(root, ruta.endsWith('/') ? ruta + 'index.html' : ruta));
       if (!p.startsWith(root)) { r.writeHead(403); return r.end(); }
       try {
         const body = await readFile(p);

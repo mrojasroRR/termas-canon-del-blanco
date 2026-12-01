@@ -256,6 +256,88 @@ await t('accesibilidad axe · guía modo oscuro', () => axe());
 await ev(`document.getElementById('g-admin').scrollIntoView({behavior:'instant'})`); await shot('guia-oscuro-admin.jpg');
 await ev(`localStorage.clear()`);
 
+/* ---------- Centro de Dirección (backoffice de inteligencia, datos sintéticos) ---------- */
+const vistas = { resumen: 'Dashboard ejecutivo', reservas: 'Reservas y operación', clientes: 'Clientes (CRM)', comercial: 'Comercial y precios', marketing: 'Marketing Intelligence', inteligencia: 'Business Intelligence', estado: 'Estado del sistema' };
+const ir = async (v) => { await ev(`location.hash='#/${v}'`); await sleep(500); };
+await load(base1 + '/admin/', 1440, 950);
+await t('admin: carga sin errores ni violaciones CSP', async () => { await sleep(300); assert.deepEqual(problemas, []); });
+await t('admin: declara hotel ficticio, datos sintéticos y noindex', async () => {
+  assert.match(await ev(`document.querySelector('.demo-banner').textContent`), /Hotel ficticio con datos sintéticos/);
+  assert.equal(await ev(`document.querySelector('meta[name=robots]').content`), 'noindex, nofollow');
+});
+for (const [v, titulo] of Object.entries(vistas)) {
+  await ir(v);
+  await t(`admin ${v}: muestra su módulo sin errores`, async () => { assert.equal(await ev(`document.querySelector('main h1').textContent`), titulo); assert.equal(await ev(`document.querySelector('#nav a[aria-current=page]').dataset.v`), v); assert.deepEqual(problemas, []); });
+  await t(`accesibilidad axe · admin ${v}`, () => axe());
+  await shot(`admin-${v}.jpg`);
+}
+await t('admin: marketing distingue simulado y pendiente', async () => { await ir('marketing'); const x = await ev(`document.querySelector('main').textContent`); assert.match(x, /Integración pendiente|Pendiente/); assert.match(x, /simulad/i); });
+await t('admin: filtro global recalcula el dashboard y queda en la URL', async () => {
+  await ir('resumen');
+  await ev(`(()=>{const s=document.getElementById('f-tipo');s.value='CAB';s.dispatchEvent(new Event('change',{bubbles:true}))})()`); await sleep(400);
+  assert.match(await ev('location.hash'), /tipo=CAB/);
+  const esperado = await ev(`(()=>{const M=BI.motor,R=M.rango({periodo:'ytd',comparar:'yoy'});return BI.fmt.mm(M.estadia({tipo:'CAB'},R.d0,R.d1).ingresos)})()`);
+  assert.equal(await ev(`document.querySelector('.kpi .kpi__v').textContent`), esperado);
+});
+await t('admin: el filtro se mantiene al cambiar de módulo', async () => {
+  await ev(`document.querySelector('#nav a[data-v=reservas]').click()`); await sleep(500);
+  assert.match(await ev('location.hash'), /^#\/reservas\?.*tipo=CAB/);
+  assert.equal(await ev(`document.getElementById('f-tipo').value`), 'CAB');
+  assert.equal(await ev(`[...[...document.querySelectorAll('main .tabla')].pop().querySelectorAll('tbody td:nth-child(5)')].every(td=>td.textContent==='Cabaña familiar'||td.colSpan>1)`), true);
+});
+await t('admin: exporta reservas a CSV con todas las filas filtradas', async () => {
+  await ev(`document.querySelector('[data-act=exp][data-fmt=csv]').click()`); await sleep(200);
+  assert.match(await ev(`BI.ultimaDescarga.nombre`), /^reservas-2026-12-01\.csv$/);
+  const lineas = await ev(`BI.ultimaDescarga.blob.text().then(t=>t.trim().split('\\r\\n').length)`);
+  assert.equal(lineas, (await ev(`BI.app.export.reservas().filas.length`)) + 1);
+});
+await t('admin: exporta clientes a Excel (.xlsx) y lo registra en la bitácora', async () => {
+  await ir('clientes');
+  await ev(`document.querySelector('[data-act=exp][data-fmt=xlsx]').click()`); await sleep(200);
+  assert.match(await ev(`BI.ultimaDescarga.nombre`), /^clientes-2026-12-01\.xlsx$/);
+  assert.equal(await ev(`BI.ultimaDescarga.blob.arrayBuffer().then(b=>String.fromCharCode(...new Uint8Array(b).slice(0,2)))`), 'PK');
+  assert.match(await ev(`localStorage.getItem('cdb-bi-bitacora')`), /exportar\.xlsx/);
+});
+await t('admin: ficha de cliente con historial en diálogo accesible', async () => {
+  await ev(`document.querySelector('main [data-act=cli]').click()`); await sleep(300);
+  assert.equal(await ev(`document.getElementById('dlg').open`), true);
+  assert.ok(await ev(`document.querySelectorAll('#dlg-b tbody tr').length`) >= 1);
+  await axe(`document.getElementById('dlg')`);
+  await ev(`document.getElementById('dlg-x').click()`);
+});
+await ev(`document.getElementById('f-limpiar').click()`); await sleep(300);
+await t('admin: limpiar filtros vuelve a todos los tipos', async () => assert.equal(await ev(`document.getElementById('f-tipo').value`), '*'));
+await t('admin: aprobar una tarifa del calendario queda en la bitácora', async () => {
+  await ir('comercial');
+  await ev(`document.querySelector('.cal-t button:not([disabled])').click()`); await sleep(300);
+  assert.match(await ev(`document.getElementById('dlg-b').textContent`), /Precio recomendado/);
+  await ev(`document.querySelector('[data-act=aprobar-tarifa]').click()`); await sleep(200);
+  assert.match(await ev(`localStorage.getItem('cdb-bi-bitacora')`), /price\.approve/);
+});
+await t('admin: simulador de precio responde al control', async () => {
+  const antes = await ev(`document.getElementById('s-res').textContent`);
+  await ev(`(()=>{const r=document.getElementById('s-p');r.value='0.15';r.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  assert.notEqual(await ev(`document.getElementById('s-res').textContent`), antes);
+  assert.equal(await ev(`document.getElementById('s-p-v').textContent`), '+15 %');
+});
+await t('admin: aprobar un hallazgo persiste tras recargar', async () => {
+  await ir('inteligencia');
+  await ev(`document.querySelector('[data-act=dec][data-e=Aprobada]').click()`); await sleep(300);
+  await load(base1 + '/admin/?recarga=1#/inteligencia', 1440, 950);
+  assert.match(await ev(`document.querySelector('.h-card').textContent`), /Aprobada/);
+  assert.match(await ev(`document.querySelector('main').textContent`), /proposal\.approve/);
+});
+await t('admin: modo oscuro', async () => { await ev(`document.getElementById('tema').click()`); assert.equal(await ev(`document.documentElement.dataset.theme`), 'dark'); });
+await t('accesibilidad axe · admin inteligencia oscuro', () => axe());
+await ir('comercial'); await t('accesibilidad axe · admin comercial oscuro', () => axe()); await shot('admin-comercial-oscuro.jpg');
+await ir('resumen'); await t('accesibilidad axe · admin dashboard oscuro', () => axe()); await shot('admin-resumen-oscuro.jpg');
+await ev(`localStorage.clear()`);
+await load(base1 + '/admin/', 390, 844, true);
+await t('admin móvil: sin desplazamiento horizontal', async () => { await sleep(300); assert.equal(await ev(`document.documentElement.scrollWidth<=innerWidth`), true); assert.equal(await ev(`[...document.querySelectorAll('main .card,.filtros')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)`), true); });
+await t('accesibilidad axe · admin móvil', () => axe());
+await shot('admin-movil.jpg');
+await ev(`localStorage.clear()`);
+
 for (const [s, n] of res) console.log(s, n);
 console.log(`\nE2E: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK · capturas en test-results/`);
 ws.close(); chrome.kill(); s1.close(); s3.close();
