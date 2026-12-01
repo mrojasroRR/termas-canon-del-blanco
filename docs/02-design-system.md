@@ -57,11 +57,15 @@ axe-core 4.10 con etiquetas wcag2a, wcag2aa, wcag21aa y wcag22aa en 9 estados (p
 
 El sitio funciona hoy sin motor (solicitud por WhatsApp o Instagram). Al definir `apiUrl` en `config.js` consulta:
 
-`GET {apiUrl}/v1/availability?type=LODGE3|CAB2|CAB4|TERMAS&from=AAAA-MM-DD&to=AAAA-MM-DD&adults=n&children=n`
+`GET {apiUrl}/v1/availability?type=<código de producto en config.js>&from=AAAA-MM-DD&to=AAAA-MM-DD&adults=n&children=n` (para termas se agregará `slot`)
 → `200 { "available": bool, "units": int, "total": { "amount": int, "currency": "CLP" } }` (monto entero en la unidad mínima).
 
 Al activarlo hay que agregar el origen del motor a `connect-src` en la CSP de `render.yaml`.
 
-## 11. Pendiente del cliente
+## 11. Catálogo y precios como configuración
 
-Logo propio (o aprobar la propuesta), fotos profesionales de **termas** e interiores terminados (las actuales son de obra), WhatsApp, dirección, tarifas y políticas.
+Productos, grupos, horarios de termas y reglas de precio viven en `web/config.js` (fuente: catálogo PDF V2.0 de feb-2025). `web/precios.js` calcula el valor referencial de forma determinista; si no hay regla exacta (niños, más noches que el catálogo, cabaña para cuatro) muestra «A confirmar» en vez de inventar un precio. Las tablas y listas de precios del sitio se generan desde esa misma configuración: cambiar un precio es editar un número, sin tocar HTML ni JS. Fotografía: la del catálogo del cliente.
+
+## 12. Pendiente del cliente
+
+Aprobar o reemplazar el logotipo; confirmar que los precios 2025 siguen vigentes; precio de la cabaña para cuatro; camping 1 persona 4 y 5 noches (el catálogo trae 135.000 y 121.500, menos que 3 noches, probable error); cuántas de las 33 unidades termales son de cada sector y tipo; capacidad máxima por cabalgata (se dejó 12 provisoriamente); tarifas con niños; políticas de cancelación.

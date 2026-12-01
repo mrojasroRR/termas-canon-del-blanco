@@ -6,6 +6,7 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:0ms!important;transition-duration:0ms!important}}
 body{margin:0;background:var(--c-bg);color:var(--c-text);font:400 var(--fs-md)/var(--lh-text) var(--f-text)}
 img,svg,picture{display:block;max-width:100%}
+img{height:auto}
 h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:var(--lh-tight);margin:0 0 var(--s4);letter-spacing:-.005em}
 h1{font-size:var(--fs-3xl)} h2{font-size:var(--fs-2xl)} h3{font-size:var(--fs-xl)}
 h4{font-size:var(--fs-md);font-weight:700;margin:0 0 var(--s2)}
@@ -123,7 +124,7 @@ a:hover{text-decoration-thickness:2px}
 .cal__foot{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);margin-top:var(--s3);flex-wrap:wrap}
 
 /* ---------- Tablas (administración) ---------- */
-.table-wrap{overflow-x:auto;border:1px solid var(--c-divider);border-radius:var(--r-md);background:var(--c-surface)}
+.table-wrap{overflow-x:auto;outline-offset:2px;border:1px solid var(--c-divider);border-radius:var(--r-md);background:var(--c-surface)}
 .table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .table caption{text-align:left;padding:var(--s3) var(--s4);font-weight:700}
 .table th,.table td{padding:var(--s3) var(--s4);text-align:left;border-bottom:1px solid var(--c-divider);white-space:nowrap}

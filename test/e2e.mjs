@@ -26,7 +26,7 @@ const base1 = `http://127.0.0.1:${s1.address().port}`;
 const port2 = 18000 + Math.floor(Math.random() * 1000);
 const base2 = `http://127.0.0.1:${port2}`;
 const cfgMotor = readFileSync(new URL('../web/config.js', import.meta.url), 'utf8')
-  .replace("whatsapp: ''", "whatsapp: '56900000000'").replace("apiUrl: ''", `apiUrl: '${base2}/api'`);
+  .replace("apiUrl: ''", `apiUrl: '${base2}/api'`);
 const s3 = await serve({ port: port2, api, config: cfgMotor });
 
 const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=9334', 'about:blank'], { stdio: 'ignore' });
@@ -75,6 +75,7 @@ await t('fuentes propias cargadas', async () => assert.equal(await ev(`document.
 await t('accesibilidad axe WCAG 2.2 AA · portada escritorio', () => axe());
 await shot('escritorio.jpg');
 await t('enviar sin fechas muestra error accesible y mueve el foco', async () => {
+  await ev(`(()=>{const s=document.getElementById('tipo');s.value='LODGE';s.dispatchEvent(new Event('change'))})()`);
   await ev(`document.getElementById('go').click()`);
   assert.equal(await ev(`document.getElementById('b-fechas').getAttribute('aria-invalid')`), 'true');
   assert.match(await ev(`document.getElementById('e-fechas').textContent`), /llegada/);
@@ -102,22 +103,41 @@ await t('capacidad: cabaña para dos bloquea el tercer huésped', async () => {
   assert.equal(await ev(`document.querySelector('[data-step=ninos][data-d="1"]').disabled`), true);
 });
 await t('accesibilidad axe · huéspedes abierto', () => axe());
-await t('sin motor: resumen y envío por Instagram (no hay WhatsApp configurado)', async () => {
+await t('sin motor: resumen y envío por WhatsApp del cliente', async () => {
   await key('Escape');
   await ev(`document.getElementById('go').click()`); await sleep(50);
   assert.match(await ev(`document.getElementById('resultado').textContent`), /Cabaña para dos/);
   await ev(`document.getElementById('nota').value='Llegamos tarde'`);
   await ev(`document.getElementById('enviar').click()`);
-  assert.match(await ev(`window.__abiertos[0]`), /^https:\/\/ig\.me\/m\/canondelblanco$/);
+  assert.match(await ev(`window.__abiertos[0]`), /^https:\/\/wa\.me\/56976684925\?text=.*Llegamos%20tarde/);
   assert.match(await ev(`document.getElementById('resultado').textContent`), /Solicitud lista/);
 });
 await t('accesibilidad axe · confirmación', () => axe());
-await t('termas: modo día único (sin salida)', async () => {
-  await ev(`document.querySelector('[data-elegir=TERMAS]').click()`); await sleep(150);
+await t('termas: modo día único con turno', async () => {
+  await ev(`document.querySelector('[data-elegir=PILETA]').click()`); await sleep(150);
+  assert.equal(await ev(`document.getElementById('campo-horario').hidden`), false);
   assert.equal(await ev(`document.getElementById('fechas-ph').textContent`), 'Día de visita');
   await key('ArrowRight'); await key('Enter');
   assert.equal(await ev(`CDB.estado.hasta`), null);
   assert.deepEqual(await ev(`Object.keys(CDB.validar(CDB.estado))`), []);
+  await key('Escape'); await ev(`document.getElementById('go').click()`); await sleep(50);
+  assert.match(await ev(`document.getElementById('resultado').textContent`), /Turno11:00 a 15:00.*Valor referencial\$\s?70\.000/);
+  assert.match(await ev(`CDB.mensaje(CDB.estado,'')`), /Pileta termal\. Día .*Turno 11:00 a 15:00\. Adultos: 2/);
+});
+await t('precios: lodge doble 2 noches = $210.000 y con niños queda a confirmar', async () => {
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,0).monto`), 210000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,2,1)`), null);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0)`), null);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.VACA_FUDRE,4,1,0).monto`), 96000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB_SENALADA,2,1,0).monto`), 86000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,4,1,0)`), null);
+});
+await t('precios publicados salen de la configuración (tablas y listas)', async () => {
+  assert.equal(await ev(`document.querySelectorAll('#tabla-camping tbody tr').length`), 6);
+  assert.match(await ev(`document.querySelector('#tabla-camping tbody tr').textContent`), /A confirmar/);
+  assert.equal(await ev(`document.querySelectorAll('#tabla-cabalgatas tbody tr').length`), 3);
+  assert.match(await ev(`document.querySelector('[data-precios=CAB2]').textContent`), /170\.000/);
+  assert.match(await ev(`document.querySelector('[data-precios=CAB4]').textContent`), /A confirmar/);
 });
 await t('el mensaje no excede 300 caracteres de comentario', async () => assert.ok((await ev(`CDB.mensaje(CDB.estado,'x'.repeat(900)).length`)) < 450));
 
@@ -149,7 +169,7 @@ await t('motor: disponible muestra total en CLP y envía por WhatsApp', async ()
   assert.match(await ev(`document.getElementById('resultado').textContent`), /\$\s?180\.000/);
   await ev(`document.getElementById('enviar').click()`);
   const u = await ev(`window.__abiertos[0]`);
-  assert.match(u, /^https:\/\/wa\.me\/56900000000\?text=/);
+  assert.match(u, /^https:\/\/wa\.me\/56976684925\?text=/);
   assert.match(decodeURIComponent(u), /Cabaña para cuatro.*2 noches.*Adultos: 2, niños: 2/);
 });
 await t('motor: sin disponibilidad ofrece alternativas', async () => {

@@ -2,7 +2,7 @@
 
 Proyecto propio de Termas Cañón del Blanco (Curacautín): sitio público, Design System y, en la siguiente etapa, el motor de reservas ajustado a su operación. Diseñado para poder ofrecerse después a otros alojamientos por configuración.
 
-Inventario: 5 habitaciones triples (lodge), 4 cabañas para 2, 1 cabaña para 4, 33 espacios termales.
+Inventario: 5 habitaciones del lodge (hasta 3 personas), 4 cabañas para 2, 1 cabaña para 4, camping y 33 unidades termales en tres sectores (La Vaca, El Toro, Piletas), con 3 turnos diarios. Cabalgatas. Precios en `web/config.js` (catálogo 2025).
 
 | Carpeta | Contenido |
 | --- | --- |
@@ -22,4 +22,4 @@ npm run serve        # http://127.0.0.1:8080
 
 ## Pendiente del cliente
 
-WhatsApp, dirección, tarifario, políticas de cancelación y de termas, logo, fotos profesionales de termas e interiores.
+Ver `docs/02-design-system.md` §12.

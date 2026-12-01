@@ -8,7 +8,7 @@
 
 .booking{position:relative;z-index:5;margin-top:calc(-1 * var(--s6))}
 .booking__bar{display:grid;gap:var(--s4);background:var(--c-surface);border-radius:var(--r-md);box-shadow:var(--shadow);padding:var(--s5)}
-@media (min-width:900px){.booking{margin-top:calc(-1 * var(--s8))}.booking__bar{grid-template-columns:1.2fr 1.4fr 1fr auto;align-items:start}.booking__go{margin-top:calc(var(--fs-sm) * 1.6 + var(--s1))}}
+@media (min-width:900px){.booking{margin-top:calc(-1 * var(--s8))}.booking__bar{align-items:start}.booking__go{margin-top:calc(var(--fs-sm) * 1.6 + var(--s1))}}
 .pop-anchor{position:relative}
 .popover--cal{width:min(92vw,40rem)}
 @media (max-width:899px){.popover{position:fixed;left:var(--s4);right:var(--s4);top:auto;bottom:var(--s4);max-height:85vh;overflow:auto;width:auto}}
@@ -21,12 +21,12 @@
 
 .unit{padding-block:var(--s6);border-top:1px solid var(--c-divider)}
 .unit:first-of-type{border-top:0}
-.unit img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md)}
+.unit img{width:100%;aspect-ratio:4/5;max-height:36rem;object-fit:cover;border-radius:var(--r-md)}
 .facts{list-style:none;padding:0;margin:0 0 var(--s5);display:flex;gap:var(--s5);flex-wrap:wrap}
 .facts li{display:flex;gap:var(--s2);align-items:center}
 .facts--col{flex-direction:column;gap:var(--s3)}
 .split--even{align-items:start}
-@media (min-width:900px){.split--even{grid-template-columns:1fr 1fr}}
+@media (min-width:900px){.split--even{grid-template-columns:1fr 1fr}.split.unit{grid-template-columns:5fr 7fr}.split.unit.split--rev{grid-template-columns:7fr 5fr}}
 
 .termas{position:relative;color:#fff;background:var(--coihue)}
 .termas img{width:100%;height:clamp(22rem,60vh,40rem);object-fit:cover;opacity:.55}
@@ -36,3 +36,18 @@
 .site-foot{background:var(--coihue);color:#fff;padding-block:var(--s6)}
 .site-foot .container{justify-content:space-between}
 .site-foot .logo,.site-foot .logo span{color:#fff}
+.hero__sub{font-size:var(--fs-lg);max-width:40ch;margin:var(--s3) 0 0}
+.section--alt{background:var(--c-surface)}
+.section--alt .unit{border-color:var(--c-divider)}
+.prices{display:grid;grid-template-columns:1fr auto;gap:var(--s1) var(--s4);margin:0 0 var(--s4);max-width:28rem}
+.prices dt{color:var(--c-muted)} .prices dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.prices:empty{display:none}
+.unit h4{margin-top:var(--s4)}
+.strip{display:grid;gap:var(--s4);margin-bottom:var(--s5)}
+@media (min-width:720px){.strip{grid-template-columns:repeat(3,1fr)}}
+.strip figure{margin:0}.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-md)}
+.strip figcaption{font-size:var(--fs-sm);margin-top:var(--s2);color:var(--c-muted)}
+#cabalgatas img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r-md)}
+#tabla-camping{margin-top:var(--s5)}
+@media (min-width:900px){.booking__bar{display:flex;gap:var(--s4)}.booking__bar>.field{flex:1 1 0;min-width:0}.booking__bar>#campo-horario{flex:.8 1 0}.booking__go{flex:none}}
+.booking__bar #campo-horario[hidden]{display:none}

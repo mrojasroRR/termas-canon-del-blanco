@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Termas Cañón del Blanco · Lodge, cabañas y termas en Curacautín</title>
-<meta name="description" content="Lodge, cabañas y aguas termales entre bosque nativo en Curacautín, Región de La Araucanía. Consulta disponibilidad y reserva directo.">
+<title>Valle Termal Cañón del Blanco · Termas, lodge y cabañas en Curacautín</title>
+<meta name="description" content="Termas de montaña, lodge, cabañas, camping y cabalgatas al interior de un antiguo volcán, junto al Parque Nacional Conguillío. Reserva directa por WhatsApp.">
 <meta name="theme-color" content="#26402F">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Termas Cañón del Blanco">
-<meta property="og:description" content="Lodge, cabañas y termas en Curacautín, Araucanía.">
-<meta property="og:image" content="img/cabana-1600.jpg">
+<meta property="og:title" content="Valle Termal Cañón del Blanco">
+<meta property="og:description" content="Termas de montaña, lodge y cabañas en Curacautín, Araucanía.">
+<meta property="og:image" content="img/valle-1600.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,15 +22,16 @@
 
 <header class="site-head" id="cabecera">
   <div class="container site-head__in">
-    <a class="logo" href="#" aria-label="Termas Cañón del Blanco, inicio">
+    <a class="logo" href="#" aria-label="Valle Termal Cañón del Blanco, inicio">
       <svg aria-hidden="true"><use href="ds/icons.svg#logo"></use></svg><span>Cañón del Blanco</span>
     </a>
     <button class="btn btn--quiet btn--sm menu-btn" type="button" aria-expanded="false" aria-controls="nav">
       <svg class="i" aria-hidden="true"><use href="ds/icons.svg#menu"></use></svg>Menú
     </button>
     <nav class="nav" id="nav" aria-label="Principal" hidden>
-      <a href="#alojamiento">Alojamiento</a>
       <a href="#termas">Termas</a>
+      <a href="#alojamiento">Alojamiento</a>
+      <a href="#cabalgatas">Cabalgatas</a>
       <a href="#llegar">Cómo llegar</a>
       <a class="btn btn--sm" href="#reserva">Reservar</a>
     </nav>
@@ -40,28 +41,23 @@
 <main id="principal">
   <section class="hero" aria-labelledby="h-hero">
     <picture>
-      <source type="image/webp" srcset="img/cabana-800.webp 800w, img/cabana-1600.webp 1600w" sizes="100vw">
-      <img src="img/cabana-1600.jpg" srcset="img/cabana-800.jpg 800w, img/cabana-1600.jpg 1600w" sizes="100vw"
-           alt="Cabaña de madera con grandes ventanales y terraza, rodeada de bosque" width="1600" height="1200" fetchpriority="high">
+      <source type="image/webp" srcset="img/valle-800.webp 800w, img/valle-1600.webp 1600w" sizes="100vw">
+      <img src="img/valle-1600.jpg" srcset="img/valle-800.jpg 800w, img/valle-1600.jpg 1600w" sizes="100vw"
+           alt="Vista aérea del valle del río Blanco entre bosques y montañas nevadas" width="1600" height="1067" fetchpriority="high">
     </picture>
     <div class="hero__text container">
       <p class="eyebrow">Curacautín · La Araucanía</p>
-      <h1 id="h-hero">Aguas termales y bosque nativo en el Cañón del Blanco</h1>
+      <h1 id="h-hero">Valle Termal Cañón del Blanco</h1>
+      <p class="hero__sub">Termas de montaña al interior de un antiguo volcán, junto al Parque Nacional Conguillío.</p>
     </div>
   </section>
 
-  <!-- Reserva: visible sin desplazarse en escritorio; primera sección en móvil. -->
   <section class="booking container" id="reserva" aria-labelledby="h-reserva">
     <h2 class="sr-only" id="h-reserva">Consultar disponibilidad</h2>
     <form class="booking__bar" id="f" novalidate>
       <div class="field">
         <label class="label" for="tipo">Qué buscas</label>
-        <select class="select" id="tipo" name="tipo">
-          <option value="LODGE3">Habitación del lodge · hasta 3</option>
-          <option value="CAB2">Cabaña para dos</option>
-          <option value="CAB4">Cabaña para cuatro</option>
-          <option value="TERMAS">Termas · pase de día</option>
-        </select>
+        <select class="select" id="tipo" name="tipo"></select>
       </div>
 
       <div class="field pop-anchor">
@@ -81,8 +77,13 @@
         <p class="field-error" id="e-fechas"></p>
       </div>
 
+      <div class="field" id="campo-horario" hidden>
+        <label class="label" for="horario">Horario</label>
+        <select class="select" id="horario" name="horario"></select>
+      </div>
+
       <div class="field pop-anchor">
-        <span class="label" id="l-huespedes">Huéspedes</span>
+        <span class="label" id="l-huespedes">Personas</span>
         <button class="input trigger" type="button" id="b-huespedes" aria-haspopup="dialog" aria-expanded="false" aria-controls="p-huespedes" aria-describedby="e-huespedes">
           <svg class="i" aria-hidden="true"><use href="ds/icons.svg#users"></use></svg>
           <span class="val" id="huespedes-val">2 adultos</span>
@@ -92,7 +93,7 @@
             <span class="stepper__ctl"><button class="stepper__btn" type="button" data-step="adultos" data-d="-1" aria-label="Quitar un adulto">−</button>
             <output class="stepper__val" id="adultos" aria-live="polite">2</output>
             <button class="stepper__btn" type="button" data-step="adultos" data-d="1" aria-label="Agregar un adulto">+</button></span></div>
-          <div class="stepper"><span><strong>Niños</strong><br><span class="small muted">0 a 12 años</span></span>
+          <div class="stepper"><span><strong>Niños</strong><br><span class="small muted">0 a 12 años · valor a confirmar</span></span>
             <span class="stepper__ctl"><button class="stepper__btn" type="button" data-step="ninos" data-d="-1" aria-label="Quitar un niño">−</button>
             <output class="stepper__val" id="ninos" aria-live="polite">0</output>
             <button class="stepper__btn" type="button" data-step="ninos" data-d="1" aria-label="Agregar un niño">+</button></span></div>
@@ -104,69 +105,152 @@
 
       <button class="btn booking__go" type="submit" id="go">Consultar<svg class="i" aria-hidden="true"><use href="ds/icons.svg#arrow-right"></use></svg></button>
     </form>
-
     <div id="resultado" class="booking__result" aria-live="polite" tabindex="-1"></div>
   </section>
 
-  <section class="section" id="alojamiento" aria-labelledby="h-aloj">
+  <!-- ================= Termas ================= -->
+  <section class="section" id="termas" aria-labelledby="h-termas">
+    <div class="container">
+      <p class="eyebrow">Termas</p>
+      <h2 id="h-termas">Tres sectores termales, uso exclusivo por turno</h2>
+      <ul class="facts">
+        <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#calendar"></use></svg><span>Turnos: <span id="horarios-txt"></span></span></li>
+      </ul>
+      <p class="muted">Cada reserva incluye una unidad termal de uso exclusivo, acceso a todo el valle (senderos, miradores, pozones, géiser y zonas de picnic) y un jabón termal Trawe por persona.</p>
+
+      <article class="split unit" aria-labelledby="h-vaca">
+        <picture><source type="image/webp" srcset="img/la-vaca-480.webp 480w, img/la-vaca-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/la-vaca-960.jpg" alt="Persona en un fudre de madera con agua termal rodeada de bosque" width="960" height="1440" loading="lazy" decoding="async"></picture>
+        <div>
+          <h3 id="h-vaca">La Vaca · fudres y cajones</h3>
+          <p>A los pies del volcán Sierra Nevada, rodeados por un antiguo bosque de Nothofagus.</p>
+          <ul class="facts facts--col small">
+            <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#pin"></use></svg>6 km en vehículo desde la recepción y 450 m de sendero</li>
+            <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#info"></use></svg>Baño, lockers, vestidores y ducha fría · no apto para movilidad reducida</li>
+          </ul>
+          <h4>Fudre</h4><dl class="prices" data-precios="VACA_FUDRE"></dl>
+          <h4>Cajón</h4><dl class="prices" data-precios="VACA_CAJON"></dl>
+          <p class="cluster"><button class="btn btn--quiet" type="button" data-elegir="VACA_FUDRE">Reservar fudre</button><button class="btn btn--quiet" type="button" data-elegir="VACA_CAJON">Reservar cajón</button></p>
+        </div>
+      </article>
+
+      <article class="split split--rev unit" aria-labelledby="h-toro">
+        <picture><source type="image/webp" srcset="img/el-toro-480.webp 480w, img/el-toro-960.webp 834w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/el-toro-960.jpg" alt="Fudre termal en altura con vista al valle y las montañas" width="834" height="1482" loading="lazy" decoding="async"></picture>
+        <div>
+          <h3 id="h-toro">El Toro · fudres</h3>
+          <p>En las faldas del volcán Sierra Nevada, con vista a todo el valle.</p>
+          <ul class="facts facts--col small">
+            <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#pin"></use></svg>6 km en vehículo desde la recepción y 200 m de sendero</li>
+            <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#info"></use></svg>Baño y vestidores · no apto para movilidad reducida</li>
+          </ul>
+          <dl class="prices" data-precios="TORO_FUDRE"></dl>
+          <button class="btn btn--quiet" type="button" data-elegir="TORO_FUDRE">Reservar fudre</button>
+        </div>
+      </article>
+
+      <article class="split unit" aria-labelledby="h-piletas">
+        <picture><source type="image/webp" srcset="img/piletas-480.webp 480w, img/piletas-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/piletas-960.jpg" alt="Pileta termal de piedra en medio del bosque" width="960" height="1199" loading="lazy" decoding="async"></picture>
+        <div>
+          <h3 id="h-piletas">Piletas termales</h3>
+          <p>A 30 metros de la recepción, entre chequenes, coihues y raulíes.</p>
+          <ul class="facts facts--col small">
+            <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#info"></use></svg>Baño, duchas frías, lockers y vestidores</li>
+          </ul>
+          <dl class="prices" data-precios="PILETA"></dl>
+          <button class="btn btn--quiet" type="button" data-elegir="PILETA">Reservar pileta</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= Alojamiento ================= -->
+  <section class="section section--alt" id="alojamiento" aria-labelledby="h-aloj">
     <div class="container">
       <p class="eyebrow">Alojamiento</p>
-      <h2 id="h-aloj">Tres formas de quedarse</h2>
+      <h2 id="h-aloj">Quédate y vuelve a las termas cada día</h2>
+      <p class="muted">Lodge y cabañas incluyen desayuno. Todo alojamiento incluye acceso a las termas todos los días y a todo el valle.</p>
 
-      <article class="split unit">
-        <picture><source type="image/webp" srcset="img/interior-800.webp 800w, img/interior-1600.webp 1600w" sizes="(min-width:900px) 58vw, 100vw">
-          <img src="img/interior-800.jpg" alt="Interior revestido en madera con ventanales y luz natural" width="1600" height="1200" loading="lazy" decoding="async"></picture>
+      <article class="split unit" aria-labelledby="h-lodge">
+        <picture><source type="image/webp" srcset="img/lodge-480.webp 480w, img/lodge-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/lodge-960.jpg" alt="Lodge de madera con jardín y montaña nevada al fondo" width="960" height="1201" loading="lazy" decoding="async"></picture>
         <div>
-          <h3>Habitación del lodge</h3>
-          <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#users"></use></svg>Hasta 3 personas</li><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#lodge"></use></svg>5 habitaciones</li></ul>
-          <button class="btn btn--quiet" type="button" data-elegir="LODGE3">Ver fechas</button>
+          <h3 id="h-lodge">Lodge de montaña</h3>
+          <p>Habitaciones con calefacción central y baño privado. Cocina, sala de estar y terraza con parrilla compartidas.</p>
+          <ul class="facts small"><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#lodge"></use></svg>5 habitaciones</li><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#users"></use></svg>1 a 3 personas</li></ul>
+          <dl class="prices" data-precios="LODGE"></dl>
+          <button class="btn btn--quiet" type="button" data-elegir="LODGE">Ver fechas</button>
         </div>
       </article>
 
-      <article class="split split--rev unit">
-        <picture><source type="image/webp" srcset="img/cabana-800.webp 800w, img/cabana-1600.webp 1600w" sizes="(min-width:900px) 58vw, 100vw">
-          <img src="img/cabana-800.jpg" alt="Cabaña de madera con ventanales hacia el bosque" width="1600" height="1200" loading="lazy" decoding="async"></picture>
+      <article class="split split--rev unit" aria-labelledby="h-cab">
+        <picture><source type="image/webp" srcset="img/cabana-480.webp 480w, img/cabana-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/cabana-960.jpg" alt="Terraza de madera de una cabaña entre árboles nativos" width="960" height="1439" loading="lazy" decoding="async"></picture>
         <div>
-          <h3>Cabaña para dos</h3>
-          <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#users"></use></svg>2 personas</li><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#cabin"></use></svg>4 cabañas</li></ul>
-          <button class="btn btn--quiet" type="button" data-elegir="CAB2">Ver fechas</button>
+          <h3 id="h-cab">Cabañas</h3>
+          <p>Con vista a humedal y bosque nativo. Calefacción eléctrica, cocina equipada y terraza con parrilla.</p>
+          <ul class="facts small"><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#cabin"></use></svg>4 cabañas para dos</li><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#cabin"></use></svg>1 cabaña para cuatro</li></ul>
+          <h4>Cabaña para dos</h4><dl class="prices" data-precios="CAB2"></dl>
+          <h4>Cabaña para cuatro</h4><dl class="prices" data-precios="CAB4"></dl>
+          <p class="cluster"><button class="btn btn--quiet" type="button" data-elegir="CAB2">Cabaña para dos</button><button class="btn btn--quiet" type="button" data-elegir="CAB4">Cabaña para cuatro</button></p>
         </div>
       </article>
 
-      <article class="split unit">
-        <picture><source type="image/webp" srcset="img/puente-800.webp 800w, img/puente-1600.webp 1600w" sizes="(min-width:900px) 58vw, 100vw">
-          <img src="img/puente-800.jpg" alt="Construcción de madera unida por una pasarela entre los árboles" width="1600" height="1200" loading="lazy" decoding="async"></picture>
+      <article class="split unit" aria-labelledby="h-camp">
+        <picture><source type="image/webp" srcset="img/camping-480.webp 480w, img/camping-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+          <img src="img/camping-960.jpg" alt="Zona de camping en pradera con bosque y montañas" width="960" height="640" loading="lazy" decoding="async"></picture>
         <div>
-          <h3>Cabaña para cuatro</h3>
-          <ul class="facts"><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#users"></use></svg>Hasta 4 personas</li><li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#cabin"></use></svg>1 cabaña</li></ul>
-          <button class="btn btn--quiet" type="button" data-elegir="CAB4">Ver fechas</button>
+          <h3 id="h-camp">Camping</h3>
+          <p>A 10 metros de la recepción, entre bosque nativo y a orillas de los ríos Negro y Blanco. Baño, duchas calientes, lockers y vestidores.</p>
+          <button class="btn btn--quiet" type="button" data-elegir="CAMPING">Ver fechas</button>
         </div>
       </article>
+      <div class="table-wrap" id="tabla-camping" role="region" aria-label="Tabla de valores del camping" tabindex="0"></div>
     </div>
   </section>
 
-  <section class="termas" id="termas" aria-labelledby="h-termas">
-    <picture><source type="image/webp" srcset="img/panorama-800.webp 800w, img/panorama-1600.webp 1600w" sizes="100vw">
-      <img src="img/panorama-1600.jpg" alt="Construcciones de madera entre el bosque nativo" width="1600" height="651" loading="lazy" decoding="async"></picture>
-    <div class="container termas__text">
-      <p class="eyebrow">Termas</p>
-      <h2 id="h-termas">33 espacios termales</h2>
-      <p>Para pasar el día o sumar a tu estadía.</p>
-      <button class="btn" type="button" data-elegir="TERMAS"><svg class="i" aria-hidden="true"><use href="ds/icons.svg#steam"></use></svg>Reservar pase de día</button>
+  <!-- ================= Cabalgatas ================= -->
+  <section class="section" id="cabalgatas" aria-labelledby="h-cabalg">
+    <div class="container split split--rev">
+      <picture><source type="image/webp" srcset="img/cabalgata-480.webp 480w, img/cabalgata-960.webp 960w" sizes="(min-width:900px) 40vw, 100vw">
+        <img src="img/cabalgata-960.jpg" alt="Grupo cabalgando entre árboles con montañas al fondo" width="960" height="640" loading="lazy" decoding="async"></picture>
+      <div>
+        <p class="eyebrow">Cabalgatas</p>
+        <h2 id="h-cabalg">Del cerro Hueñivales a la isla del río Blanco</h2>
+        <p class="muted small">Incluyen guía, casco, polainas y un jabón termal Trawe.</p>
+        <div class="table-wrap" role="region" aria-label="Tabla de cabalgatas" tabindex="0"><table class="table" id="tabla-cabalgatas"><caption class="sr-only">Cabalgatas y valores</caption>
+          <thead><tr><th scope="col">Ruta</th><th scope="col" class="num">1 a 2 personas</th><th scope="col" class="num">3 o más, por persona</th><th scope="col"><span class="sr-only">Reservar</span></th></tr></thead><tbody></tbody></table></div>
+      </div>
     </div>
   </section>
 
+  <!-- ================= Qué más ================= -->
+  <section class="section section--alt" aria-labelledby="h-mas">
+    <div class="container">
+      <p class="eyebrow">En el valle</p>
+      <h2 id="h-mas">Pozones, géiser, miradores y fogón</h2>
+      <div class="strip">
+        <figure><picture><source type="image/webp" srcset="img/geyser-480.webp 480w, img/geyser-960.webp 960w" sizes="(min-width:900px) 33vw, 100vw"><img src="img/geyser-960.jpg" alt="Fumarola con vapor entre la vegetación" width="960" height="502" loading="lazy" decoding="async"></picture><figcaption>Fumarola El Toro y géiser</figcaption></figure>
+        <figure><picture><source type="image/webp" srcset="img/pozones-480.webp 480w, img/pozones-960.webp 960w" sizes="(min-width:900px) 33vw, 100vw"><img src="img/pozones-960.jpg" alt="Personas bañándose en un pozón del río rodeado de bosque" width="960" height="1280" loading="lazy" decoding="async"></picture><figcaption>Pozones del río Negro</figcaption></figure>
+        <figure><picture><source type="image/webp" srcset="img/fogon-480.webp 480w, img/fogon-960.webp 854w" sizes="(min-width:900px) 33vw, 100vw"><img src="img/fogon-960.jpg" alt="Grupo cenando en un fogón de madera" width="854" height="1067" loading="lazy" decoding="async"></picture><figcaption>Asado criollo y cenas en el fogón</figcaption></figure>
+      </div>
+      <p class="muted">También: trekking, miradores y zonas de picnic. Consulta asado y cenas por WhatsApp.</p>
+    </div>
+  </section>
+
+  <!-- ================= Cómo llegar ================= -->
   <section class="section" id="llegar" aria-labelledby="h-llegar">
     <div class="container split split--even">
       <div>
         <p class="eyebrow">Cómo llegar</p>
         <h2 id="h-llegar">Curacautín, Región de La Araucanía</h2>
-        <p id="direccion" class="muted">Te enviamos la ruta exacta al confirmar tu reserva.</p>
+        <p>Por la ruta R-919 desde Curacautín y Malalcahuello, o por la R-929 desde Curacautín y Conguillío.</p>
       </div>
       <ul class="facts facts--col">
-        <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#pin"></use></svg><a id="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Curacaut%C3%ADn%2C%20Araucan%C3%ADa" rel="noopener" target="_blank">Abrir en Google Maps</a></li>
+        <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#chat"></use></svg><a id="wa" rel="noopener" target="_blank">WhatsApp</a></li>
         <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#instagram"></use></svg><a href="https://www.instagram.com/canondelblanco/" rel="noopener" target="_blank">@canondelblanco</a></li>
-        <li id="li-wa" hidden><svg class="i" aria-hidden="true"><use href="ds/icons.svg#chat"></use></svg><a id="wa" rel="noopener" target="_blank">Escríbenos por WhatsApp</a></li>
+        <li><svg class="i" aria-hidden="true"><use href="ds/icons.svg#pin"></use></svg><a href="https://www.google.com/maps/search/?api=1&amp;query=Valle%20Termal%20Ca%C3%B1%C3%B3n%20del%20Blanco%20Curacaut%C3%ADn" rel="noopener" target="_blank">Abrir en Google Maps</a></li>
       </ul>
     </div>
   </section>
@@ -175,12 +259,13 @@
 <footer class="site-foot">
   <div class="container cluster">
     <span class="logo"><svg aria-hidden="true"><use href="ds/icons.svg#logo"></use></svg><span>Cañón del Blanco</span></span>
-    <span class="small">Curacautín, Chile</span>
+    <span class="small" id="nota-precios"></span>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
 <script src="config.js"></script>
+<script src="precios.js"></script>
 <script src="ds/calendar.js"></script>
 <script src="app.js"></script>
 </body>
