@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
+import { crearPanel } from '../panel/server.mjs';
+import * as A from '../panel/auth.mjs';
 
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
 const OUT = new URL('../test-results/', import.meta.url); mkdirSync(OUT, { recursive: true });
@@ -341,6 +343,62 @@ await t('admin móvil: sin desplazamiento horizontal', async () => { await sleep
 await t('accesibilidad axe · admin móvil', () => axe());
 await shot('admin-movil.jpg');
 await ev(`localStorage.clear()`);
+
+/* ---------- Login del Centro de Dirección (ADR-C06): alta en el navegador → ingreso → panel → salir ---------- */
+const admins = new Map();
+const sp = await new Promise((ok) => { const x = crearPanel({ usuarios: admins, secreto: 'e2e'.repeat(12) }).listen(0, '127.0.0.1', () => ok(x)); });
+const bp = `http://127.0.0.1:${sp.address().port}`;
+const enviar = async (js) => { problemas = []; const p = new Promise((r) => waiters.push(r)); await ev(js); await p; await sleep(300); };
+await load(bp + '/');
+await t('sitio: sin panelUrl no muestra el acceso de administración', async () => {
+  assert.equal(await ev(`document.getElementById('acceso-panel').hidden`), true);
+});
+await load(bp + '/alta', 390, 844, true);
+await t('alta: página sin errores y accesible', async () => { assert.deepEqual(problemas, []); await axe(); });
+let secretoE2E = '';
+await t('alta: genera la línea en el navegador y valida claves', async () => {
+  await ev(`document.getElementById('a-correo').value='admin@ejemplo.cl';document.getElementById('a-clave').value='una-clave-segura-1';document.getElementById('a-clave2').value='otra';document.getElementById('a-generar').click()`);
+  assert.equal(await ev(`document.getElementById('a-error').textContent`), 'Las claves no coinciden.');
+  await ev(`document.getElementById('a-clave2').value='una-clave-segura-1';document.getElementById('a-generar').click()`);
+  for (let i = 0; i < 40 && await ev(`document.getElementById('a-res').hidden`); i++) await sleep(150);
+  const linea = await ev(`document.getElementById('a-linea').value`);
+  const u = A.leerUsuarios(linea);
+  assert.equal(u.size, 1);
+  u.forEach((v, k) => admins.set(k, v));
+  secretoE2E = admins.get('admin@ejemplo.cl').secreto;
+  assert.equal((await ev(`document.getElementById('a-secreto').textContent`)).replace(/ /g, ''), secretoE2E);
+  assert.match(await ev(`document.getElementById('a-otp').href`), /^otpauth:\/\/totp\//);
+  assert.equal(await ev(`document.getElementById('a-clave').value`), '');
+  await axe();
+});
+await shot('panel-alta-movil.jpg');
+await load(bp + '/admin/', 390, 844, true);
+await t('ingresar: el panel sin sesión lleva al login, accesible', async () => {
+  assert.equal(await ev(`location.pathname`), '/ingresar');
+  assert.deepEqual(problemas, []);
+  await axe();
+});
+await shot('panel-ingresar-movil.jpg');
+await t('ingresar: datos incorrectos muestran error', async () => {
+  await enviar(`document.getElementById('correo').value='admin@ejemplo.cl';document.getElementById('clave').value='mala-clave-123';document.getElementById('codigo').value='123456';document.querySelector('#ingresar button').click()`);
+  assert.match(await ev(`document.querySelector('[role=alert]').textContent`), /incorrectos/);
+  assert.equal(await ev(`document.getElementById('correo').value`), 'admin@ejemplo.cl');
+  await axe();
+});
+await t('ingresar: correo, clave y código correctos abren el panel', async () => {
+  await enviar(`document.getElementById('clave').value='una-clave-segura-1';document.getElementById('codigo').value='${A.totp(secretoE2E, A.contadorDe())}';document.querySelector('#ingresar button').click()`);
+  await sleep(500);
+  assert.equal(await ev(`location.pathname`), '/admin/');
+  assert.equal(await ev(`document.querySelector('main h1').textContent`), 'Dashboard ejecutivo');
+  assert.deepEqual(problemas, []);
+});
+await t('panel: cerrar sesión vuelve al login y el panel queda cerrado', async () => {
+  await enviar(`document.getElementById('salir').click()`);
+  assert.match(await ev(`document.body.textContent`), /Sesión cerrada/);
+  await load(bp + '/admin/');
+  assert.equal(await ev(`location.pathname`), '/ingresar');
+});
+sp.close();
 
 for (const [s, n] of res) console.log(s, n);
 console.log(`\nE2E: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK · capturas en test-results/`);

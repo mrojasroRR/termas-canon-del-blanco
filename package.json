@@ -4,8 +4,9 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node test/contrast.mjs && node test/bi.mjs && node test/e2e.mjs",
-    "serve": "node test/serve.mjs"
+    "test": "node test/contrast.mjs && node test/bi.mjs && node test/auth.mjs && node test/e2e.mjs",
+    "serve": "node test/serve.mjs",
+    "panel": "node panel/server.mjs"
   },
   "devDependencies": {
     "axe-core": "4.10.3"

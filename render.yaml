@@ -1,4 +1,5 @@
-# Blueprint de Render: sitio público de Termas Cañón del Blanco (estático, plan gratuito).
+# Blueprint de Render: sitio público de Termas Cañón del Blanco (estático, plan gratuito)
+# y Centro de Dirección con login de administradores (servicio Node sin dependencias, ADR-C06).
 # Al activar apiUrl en web/config.js, agregar el origen del motor a connect-src en la CSP.
 services:
   - type: web
@@ -18,9 +19,23 @@ services:
       - path: /design-system.html
         name: X-Robots-Tag
         value: noindex
-      - path: /admin/*
-        name: X-Robots-Tag
-        value: noindex, nofollow
       - path: /*
         name: Content-Security-Policy
         value: "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'"
+
+  - type: web
+    name: canon-del-blanco-panel
+    runtime: node
+    plan: free # el plan gratuito se suspende tras 15 min sin uso; "starter" (US$7/mes) responde al instante
+    buildCommand: node --version
+    startCommand: node panel/server.mjs
+    healthCheckPath: /salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USUARIOS # líneas generadas en /alta del propio panel, separadas por coma
+        sync: false

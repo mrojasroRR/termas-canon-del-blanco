@@ -2,7 +2,7 @@
 
 Versión 1.0 · 01-dic-2026 · Rama `claude/project-thread-bawr0n` (parte de `ds-01-design-system-web`, PR #1). Decisión de arquitectura: [ADR-C05](adr/C05-centro-de-direccion-estatico.md).
 
-Abrir: `npm run serve` y luego `http://127.0.0.1:8080/admin/`. En Render, `/admin/` del sitio estático.
+Abrir: `npm run serve` y luego `http://127.0.0.1:8080/admin/` (sin login, solo desarrollo). En Render, el servicio `canon-del-blanco-panel` exige correo, clave y código de 6 dígitos (ADR-C06, sección "Acceso de administradores" al final).
 
 > **El Centro de Dirección es de Termas Cañón del Blanco.** Lo **real** viene de `web/config.js` y `web/precios.js`, la misma fuente del sitio público: nombre, catálogo, 5 habitaciones del lodge, 4 cabañas para dos, 1 cabaña para cuatro, 10 sitios de camping (ampliables en `config.js`), 33 unidades termales (Fudre La Vaca 9, Cajón La Vaca 8, Fudre El Toro 8, Pileta 8; confirmado por el cliente) en 3 turnos diarios, cabalgatas y las tarifas del catálogo 2025. Lo **sintético** es lo que aún no existe: reservas, clientes (personas ficticias, correos `@ejemplo.test`), presupuesto y costos. Lo **simulado** son las fuentes externas no conectadas (GA4, Google Ads, Meta Ads, Transbank). Cada panel lo declara con una etiqueta: **Real del cliente**, **Funcional**, **Datos sintéticos**, **Simulado** e **Integración pendiente**.
 
@@ -38,19 +38,19 @@ Métodos: pronóstico por *pickup* clásico, separado para alojamiento y termas 
 
 | Archivo | Cambio |
 | --- | --- |
-| `web/admin/index.html` | Nuevo. Estructura, marca del cliente, navegación, filtros, diálogo |
-| `web/admin/admin.css` | Nuevo. Estilos sobre los tokens del Design System; paleta de datos validada para daltonismo |
-| `web/admin/tema.js` | Nuevo. Tema claro/oscuro sin parpadeo |
-| `web/admin/datos.js` | Nuevo. Lee el catálogo real de `config.js` y genera reservas sintéticas valorizadas con `precios.js` |
-| `web/admin/motor.js` | Nuevo. Indicadores, pronóstico, precios, CRM, operación, hallazgos, escenarios |
-| `web/admin/export.js` | Nuevo. CSV y XLSX sin librerías, protección contra inyección de fórmulas |
-| `web/admin/graficos.js` | Nuevo. Líneas, barras y barras horizontales en SVG con tooltip |
-| `web/admin/app.js` | Nuevo. Vistas, rutas, eventos, bitácora |
+| `panel/index.html` | Nuevo. Estructura, marca del cliente, navegación, filtros, diálogo |
+| `panel/admin.css` | Nuevo. Estilos sobre los tokens del Design System; paleta de datos validada para daltonismo |
+| `panel/tema.js` | Nuevo. Tema claro/oscuro sin parpadeo |
+| `panel/datos.js` | Nuevo. Lee el catálogo real de `config.js` y genera reservas sintéticas valorizadas con `precios.js` |
+| `panel/motor.js` | Nuevo. Indicadores, pronóstico, precios, CRM, operación, hallazgos, escenarios |
+| `panel/export.js` | Nuevo. CSV y XLSX sin librerías, protección contra inyección de fórmulas |
+| `panel/graficos.js` | Nuevo. Líneas, barras y barras horizontales en SVG con tooltip |
+| `panel/app.js` | Nuevo. Vistas, rutas, eventos, bitácora |
 | `test/bi.mjs` | Nuevo. 22 pruebas del motor |
 | `test/e2e.mjs` | 32 pruebas nuevas del Centro de Dirección |
 | `test/serve.mjs` | Sirve `index.html` de carpetas y PNG |
 | `package.json` | `npm test` incluye `test/bi.mjs` |
-| `render.yaml` | `X-Robots-Tag: noindex, nofollow` en `/admin/*` |
+| `render.yaml` | Servicio `canon-del-blanco-panel` con login; el sitio estático ya no publica el panel |
 | `docs/03-centro-de-direccion.md`, `docs/adr/C05-…` | Este documento y la decisión |
 
 El sitio público no se modificó.
@@ -147,3 +147,22 @@ Referencia: información pública de cada producto (sitios, documentación y dem
 | 5 · Multi-hotel | Varios establecimientos por organización (RLS), comparativos de cartera, planes de suscripción | Escala con clientes |
 
 Principios que se mantienen: monolito modular, sin microservicios, sin librerías de pago, fórmulas en un solo lugar, la IA redacta sobre agregados y nunca cambia precios sin aprobación.
+
+## Acceso de administradores (ADR-C06)
+
+El panel ya no está en el sitio público. Lo entrega `panel/server.mjs`, un servicio Node sin dependencias, y solo con sesión de administrador.
+
+- Ingreso con correo, clave (PBKDF2-SHA256, 600.000 iteraciones) y código de 6 dígitos de Google Authenticator. La sesión dura 8 horas y "Cerrar sesión" está en el menú lateral.
+- Se bloquea 15 minutos tras 5 intentos fallidos. Un código no se reutiliza. Los archivos del servidor nunca se entregan.
+- Los administradores viven en la variable `ADMIN_USUARIOS` de Render. Cada línea se genera en `/alta`, que calcula todo en el navegador sin enviar la clave.
+- El sitio público muestra "Acceso administración" en el pie solo si `panelUrl` está definido en `web/config.js`.
+
+Puesta en marcha en Render:
+
+1. Al unir el PR a `main`, Render crea el servicio `canon-del-blanco-panel` desde `render.yaml` (Blueprint). Si pide `ADMIN_USUARIOS`, se puede dejar vacío.
+2. Abrir `https://<url-del-panel>/alta`, escribir correo y clave, y agregar la clave de configuración en Google Authenticator.
+3. En Render, servicio del panel → Environment → `ADMIN_USUARIOS`: pegar la línea y guardar. El servicio se reinicia.
+4. Ingresar en `https://<url-del-panel>/ingresar`.
+5. Poner esa URL en `panelUrl` de `web/config.js` para mostrar el acceso en el pie del sitio.
+
+Costo: el plan gratuito suspende el panel tras 15 minutos sin uso, y el primer ingreso tarda cerca de un minuto. El plan Starter (US$7/mes) lo evita. El sitio público sigue estático y gratis. Dar de baja: borrar la línea de la persona. Cerrar todas las sesiones: regenerar `SESSION_SECRET`.

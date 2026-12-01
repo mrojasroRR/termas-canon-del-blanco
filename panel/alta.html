@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Nuevo administrador · Centro de Dirección</title>
+  <link rel="stylesheet" href="/ds/tokens.css">
+  <link rel="stylesheet" href="/ds/components.css">
+  <link rel="stylesheet" href="/acceso.css">
+  <link rel="icon" href="/img/logo/insignia.svg" type="image/svg+xml">
+  <script src="/alta.js" defer></script>
+</head>
+<body>
+  <main class="acceso">
+    <div class="acceso__card">
+      <div class="acceso__marca"><img src="/img/logo/insignia.svg" alt="" width="48" height="48"><span><b>Cañón del Blanco</b><span class="muted small">Centro de Dirección</span></span></div>
+      <h1>Nuevo administrador</h1>
+      <p class="muted small">Todo se calcula en este teléfono o computador: la clave no se envía a ningún servidor. El resultado se pega en Render y solo así queda habilitado.</p>
+      <form class="stack" id="alta" novalidate>
+        <div class="field"><label class="label" for="a-correo">Correo</label><input class="input" id="a-correo" type="email" autocomplete="username" required maxlength="200"></div>
+        <div class="field"><label class="label" for="a-clave">Clave (12 caracteres o más)</label><input class="input" id="a-clave" type="password" autocomplete="new-password" required minlength="12" maxlength="200"></div>
+        <div class="field"><label class="label" for="a-clave2">Repite la clave</label><input class="input" id="a-clave2" type="password" autocomplete="new-password" required maxlength="200"></div>
+        <p class="field-error" id="a-error" role="alert"></p>
+        <button class="btn btn--brand btn--block" type="submit" id="a-generar">Generar acceso</button>
+      </form>
+      <section class="stack" id="a-res" hidden aria-labelledby="a-res-t">
+        <h2 id="a-res-t">Listo. Dos pasos más</h2>
+        <ol class="acceso__pasos">
+          <li><b>App de autenticación.</b> En Google Authenticator (o Microsoft Authenticator) toca "+", "Ingresar clave de configuración" y escribe esta clave, tipo "Basado en tiempo":
+            <code class="acceso__clave" id="a-secreto"></code>
+            <a class="small" id="a-otp" href="#">O ábrela directo en la app de este teléfono</a></li>
+          <li><b>Render.</b> En el servicio del panel, ve a Environment, edita <code>ADMIN_USUARIOS</code> y pega esta línea. Si ya hay otro administrador, agrégala después de una coma. Guarda: el servicio se reinicia solo.
+            <textarea class="input acceso__linea" id="a-linea" rows="4" readonly aria-label="Línea para ADMIN_USUARIOS"></textarea>
+            <button class="btn btn--quiet btn--sm" type="button" id="a-copiar">Copiar línea</button> <span class="small muted" id="a-copiado" role="status"></span></li>
+        </ol>
+        <p class="small muted">Esta página no guarda nada. Si la cierras antes de terminar, genera el acceso de nuevo.</p>
+      </section>
+      <p class="small"><a href="/ingresar">Ir a ingresar</a></p>
+    </div>
+  </main>
+</body>
+</html>

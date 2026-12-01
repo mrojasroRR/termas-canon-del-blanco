@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
 const ctx = { console, Intl, TextEncoder }; ctx.window = ctx; vm.createContext(ctx);
-for (const f of ['config.js', 'precios.js', 'admin/datos.js', 'admin/motor.js', 'admin/export.js']) vm.runInContext(readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8'), ctx);
+for (const f of ['web/config.js', 'web/precios.js', 'panel/datos.js', 'panel/motor.js', 'panel/export.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
 const BI = ctx.BI, M = BI.motor, F = BI.fecha;
 const D = M.init(BI.generar()), HOY = D.HOY;
 const res = [];

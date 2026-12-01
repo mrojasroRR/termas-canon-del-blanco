@@ -10,6 +10,7 @@ window.CDB_CONFIG = {
   whatsapp: '56976684925',
   whatsappVisible: '+56 9 7668 4925',
   instagram: 'canondelblanco',
+  panelUrl: '', // URL del Centro de Dirección (servicio con login, ADR-C06). Vacío = sin enlace en el pie
   apiUrl: '', // URL del motor (contrato en docs/02-design-system.md §10). Vacío = solicitud por WhatsApp
   fuentePrecios: 'Catálogo 2025',
   maxNoches: 10, // tope por reserva en el buscador; estadías más largas, por WhatsApp

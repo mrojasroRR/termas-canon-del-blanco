@@ -317,7 +317,7 @@
       ['Comercial y precios', 'Calendario por producto con tarifa real y precio recomendado, simulador, presupuesto y rentabilidad por canal', 'fun', 'Aprobar tarifa → activar reglas de config.js o tarifa por fecha'],
       ['Marketing Intelligence', 'Embudo, fuentes, costo de adquisición, simulador de inversión', 'sim', 'GA4 Data API, Google Ads API, Meta Marketing API'],
       ['Business Intelligence', 'Hallazgos con evidencia, efecto estimado, aprobación humana y simulador de escenarios', 'fun', 'Persistir decisiones en bitácora inmutable'],
-      ['Seguridad de acceso', 'Página marcada noindex; no contiene datos personales reales', 'pen', 'Login con TOTP y permisos por sección antes de cargar reservas reales']
+      ['Seguridad de acceso', 'Login de administradores con clave y código TOTP, sesión de 8 h y bloqueo por intentos (ADR-C06)', 'fun', 'Permisos por sección y bitácora por usuario al conectar la API del motor']
     ];
     var h = vh('Estado del sistema', 'Qué es funcional hoy, qué usa datos sintéticos, qué está simulado y qué integración falta. Sirve como guía honesta para la presentación.', src('real') + ' ' + src('fun') + ' ' + src('sin') + ' ' + src('sim') + ' ' + src('pen'));
     h += card('Módulos y procedencia', '', '<div class="tabla-wrap" tabindex="0"><table class="tabla"><caption class="sr-only">Estado por módulo</caption><thead><tr><th scope="col">Módulo</th><th scope="col">Qué hace hoy</th><th scope="col">Estado</th><th scope="col">Para producción</th></tr></thead><tbody>' +

@@ -1,6 +1,6 @@
 # ADR-C05 · Centro de Dirección como módulo estático con motor de indicadores determinista
 
-Estado: aceptado (01-dic-2026) · Contexto: presentación comercial del motor de reservas.
+Estado: aceptado (01-dic-2026) · puntos 1 y "sin login" reemplazados por ADR-C06 (el panel pasa a `panel/` con login) · Contexto: presentación comercial del motor de reservas.
 
 ## Contexto
 
