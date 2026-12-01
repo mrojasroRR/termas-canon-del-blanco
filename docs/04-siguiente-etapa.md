@@ -2,7 +2,7 @@
 
 Versión 1.0 · 01-dic-2026 · Estado: **planificado, no construido**.
 
-Este documento deja por escrito lo acordado con Matías el 01-dic-2026 para que no se pierda. Nada de esto está construido todavía. Se construye después de que el motor quede operativo con base de datos real y Webpay (ver el reporte "Precio y costos del motor").
+Este documento deja por escrito lo acordado con Matías el 01-dic-2026 (channel manager y dominio agregados el mismo día) para que no se pierda. Nada de esto está construido todavía. Se construye después de que el motor quede operativo con base de datos real y Webpay (ver el reporte "Precio y costos del motor").
 
 Montos en pesos chilenos, netos, más IVA.
 
@@ -82,7 +82,38 @@ El agente de TI tampoco cambia nada en producción sin aprobación.
 
 Se entrega en el chat del proyecto. Opcionalmente, también por correo y en el panel.
 
-## 7. Esfuerzo estimado
+## 7. Channel manager: sincronizar con Booking, Airbnb, Expedia y otras OTAs
+
+**Objetivo:** que precios y disponibilidad del motor estén iguales en Booking, Airbnb, Expedia y otras agencias en línea (OTAs), para no vender dos veces la misma unidad y no tener que actualizar cada sitio a mano.
+
+**No construimos conexiones directas con cada OTA.** Certificarse con Booking o Expedia como proveedor de conexión toma meses y exige mantener cada integración. Se hace en dos fases:
+
+| | Fase 1 · piloto | Fase 2 |
+| --- | --- | --- |
+| Cómo | Calendarios iCal con Booking y Airbnb | API de un channel manager existente, por ejemplo **Channex** |
+| Qué sincroniza | **Solo disponibilidad** (fechas ocupadas o libres) | **Precios y disponibilidad** |
+| Rapidez | Con 1 a 3 horas de atraso (cada OTA lee el calendario cuando quiere) | En tiempo real |
+| OTAs | Booking y Airbnb | Booking, Airbnb, Expedia y las demás que soporte el proveedor |
+| Costo | Gratis | ≈ USD 30–50 al mes por establecimiento, que **se traspasa al cliente** |
+
+Cómo funciona la fase 1: el motor publica un enlace de calendario por cada unidad con sus fechas ocupadas, y lee el calendario que entrega Booking y Airbnb de esa misma unidad. Una reserva hecha en cualquier lado bloquea la fecha en los otros. Los precios se siguen cargando a mano en cada OTA.
+
+Riesgo de la fase 1: por el atraso de 1 a 3 horas puede haber sobreventa si dos personas reservan la misma fecha en canales distintos dentro de ese lapso. Se acepta para el piloto por el bajo volumen; la fase 2 lo elimina.
+
+Aplica sobre todo al alojamiento (lodge, cabañas, camping). Las termas por turno no se venden hoy en OTAs de alojamiento.
+
+## 8. Dominio
+
+| Dominio | Uso |
+| --- | --- |
+| **canondelblanco.com** | Dominio principal: sitio público y motor de reservas |
+| **panel.canondelblanco.com** | Centro de Dirección (panel de administración) |
+| **canondelblanco.cl** | Ya es del cliente; hoy no resuelve. Se redirige a canondelblanco.com |
+
+- El dominio .com se compra **idealmente a nombre del cliente**, para que el activo sea suyo.
+- Ambos dominios se conectan a Render (sitio y panel) con certificado SSL.
+
+## 9. Esfuerzo estimado
 
 Estimación gruesa, para construir con IA como en las etapas anteriores. "Horas equivalentes" es lo que tomaría a un programador; "horas de Matías" es revisión, pruebas y trámites.
 
@@ -92,13 +123,16 @@ Estimación gruesa, para construir con IA como en las etapas anteriores. "Horas 
 | Agente de marketing (revisión diaria, sugerencias con aprobación) | 24 | 4 |
 | Agente de TI (monitor, cuadratura diaria, revisión semanal) | 22 | 4 |
 | Reportes semanales de los lunes | 10 | 2 |
-| **Total** | **≈ 116** | **≈ 22** |
+| Channel manager fase 1: calendarios iCal con Booking y Airbnb | 16 | 3 |
+| Channel manager fase 2: integración con Channex u otro (precios y disponibilidad) | 40 | 6 |
+| Dominio: compra, DNS, conexión a Render y redirección del .cl | 2 | 2 |
+| **Total** | **≈ 174** | **≈ 33** |
 
-Calendario: **3 a 4 semanas** una vez que el motor esté operativo con pagos reales. Lo que más puede atrasar no es la programación sino las aprobaciones externas (token de Google Ads, verificación de Meta).
+Calendario: **4 a 6 semanas** con la fase 1 del channel manager (la fase 2 suma unas 2 semanas y puede quedar para después del piloto), una vez que el motor esté operativo con pagos reales. Lo que más puede atrasar no es la programación sino las aprobaciones externas (token de Google Ads, verificación de Meta).
 
-Parte de los conectores ya está contada en el reporte de precios (48 h de "Conectores GA4, Google Ads y Meta"). Si esa parte se hace en la etapa operativa, esta etapa baja a unas 70 horas equivalentes.
+Parte de los conectores ya está contada en el reporte de precios (48 h de "Conectores GA4, Google Ads y Meta"). Si esa parte se hace en la etapa operativa, esta etapa baja a unas 126 horas equivalentes.
 
-## 8. Lo que debe hacer Matías (o el cliente con él)
+## 10. Lo que debe hacer Matías (o el cliente con él)
 
 Estos pasos requieren una persona con su RUT o el del cliente; no los puede hacer la IA.
 
@@ -107,15 +141,18 @@ Estos pasos requieren una persona con su RUT o el del cliente; no los puede hace
 3. **Meta:** Business Manager del cliente verificado, cuenta publicitaria, píxel y permiso para la API de conversiones.
 4. **Google Analytics 4:** propiedad del sitio y acceso de lectura para una cuenta de servicio.
 5. **Acuerdo con el cliente:** presupuesto mensual de publicidad y la meta de ROAS, por escrito.
-6. **Correo** donde llegarán los reportes, si se quieren también por correo.
+6. **OTAs:** acceso a la extranet de Booking y a la cuenta de Airbnb del cliente para cargar y copiar los enlaces de calendario. En la fase 2, contratar el channel manager a nombre del cliente.
+7. **Dominio:** comprar canondelblanco.com (idealmente a nombre del cliente) y dar acceso al DNS de canondelblanco.com y canondelblanco.cl.
+8. **Correo** donde llegarán los reportes, si se quieren también por correo.
 
-## 9. Decisiones abiertas
+## 11. Decisiones abiertas
 
 | Tema | Opciones | Quién decide |
 | --- | --- | --- |
 | Cobro por gestión de marketing | Cargo fijo (~$120.000/mes) o incluido durante el piloto | Matías |
 | Meta de ROAS | 4 a 1 u otra, y por cuántos meses se mide antes de subir el presupuesto | Matías con el cliente |
 | Entrega de reportes | Solo chat del proyecto, o también correo y panel | Matías |
+| Channel manager fase 2 | Cuándo pasar de iCal a Channex u otro proveedor, y cuál | Matías con el cliente |
 | Autonomía del agente de marketing | Cuándo y con qué límites | Matías, después del piloto |
 
 Antes de construir esta etapa se registra un ADR con la arquitectura de los agentes y la atribución.
