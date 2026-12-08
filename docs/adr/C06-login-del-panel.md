@@ -30,3 +30,9 @@ Por decisión del cliente, mientras el panel muestre solo datos sintéticos el i
 - `EXIGIR_CODIGO=no` en `render.yaml` desactiva el código. Con `si` vuelve a exigirse, y un administrador sin secreto TOTP no puede entrar.
 - `ADMIN_USUARIOS` también acepta `correo:clave` escrito directo en Render (clave de 8 caracteres o más, sin comas). Al arrancar se convierte a hash PBKDF2 en memoria. La clave queda guardada en Render como variable secreta, no en el repositorio.
 - Antes de cargar datos reales: `EXIGIR_CODIGO=si` y administradores creados en `/alta`.
+
+## Enmienda (08-dic-2026): correcciones de la auditoría integral (ola 0)
+
+- El intento de ingreso se registra antes de verificar la clave, así una ráfaga de solicitudes simultáneas no supera el límite (antes, 100 intentos simultáneos se procesaban todos).
+- Límites: 5 intentos fallidos por IP en 15 minutos y, por correo, 30 desde cualquier IP. Un tercero con una sola IP ya no deja fuera a un administrador.
+- Cada sesión tiene un identificador y cerrar sesión la revoca. La lista de revocadas vive en memoria: tras un reinicio una cookie revocada vuelve a valer hasta su vencimiento. Se resuelve al pasar las sesiones a la base de datos del motor.

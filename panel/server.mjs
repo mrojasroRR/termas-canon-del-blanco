@@ -10,7 +10,7 @@ import * as A from './auth.mjs';
 
 const WEB = fileURLToPath(new URL('../web/', import.meta.url));
 const PANEL = fileURLToPath(new URL('./', import.meta.url));
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 export const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 // Solo estos archivos del panel se entregan, y solo con sesión (nunca server.mjs ni auth.mjs).
 const PRIVADOS = new Set(['index.html', 'admin.css', 'app.js', 'datos.js', 'export.js', 'graficos.js', 'motor.js', 'tema.js']);
@@ -18,7 +18,10 @@ const PUBLICOS = { '/alta': 'alta.html', '/alta.js': 'alta.js', '/acceso.css': '
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function crearPanel({ usuarios, secreto, produccion = false, exigirCodigo = true }) {
-  const intentos = A.limitador();
+  // Límites de ingreso (auditoría 2026-12-08, H05 y H15): 5 intentos por IP en 15 min; por correo, 30 desde cualquier IP.
+  // El correo tiene un tope alto para que alguien con una sola IP no pueda dejar fuera a un administrador.
+  const porIp = A.limitador(5), porCorreo = A.limitador(30);
+  const revocadas = A.revocaciones();
   const nombre = produccion ? '__Host-cdb' : 'cdb';
   const atrib = `Path=/; HttpOnly; SameSite=Strict${produccion ? '; Secure' : ''}`;
   const cab = (extra = {}) => ({
@@ -33,7 +36,7 @@ export function crearPanel({ usuarios, secreto, produccion = false, exigirCodigo
   };
   const sesion = (q) => {
     const c = String(q.headers.cookie || '').split(/;\s*/).find((x) => x.startsWith(nombre + '='));
-    return c ? A.leerSesion(secreto, c.slice(nombre.length + 1), usuarios) : null;
+    return c ? A.datosSesion(secreto, c.slice(nombre.length + 1), usuarios, Date.now(), revocadas) : null;
   };
   const mismoOrigen = (q) => {
     const o = q.headers.origin;
@@ -81,14 +84,18 @@ export function crearPanel({ usuarios, secreto, produccion = false, exigirCodigo
         const f = await cuerpo(q);
         const correo = String(f.get('correo') || '').trim().toLowerCase().slice(0, 200);
         const kIp = 'ip:' + ipDe(q), kC = 'c:' + correo;
-        if (intentos.bloqueado(kIp) || intentos.bloqueado(kC)) return login(r, 429, 'Demasiados intentos. Espera 15 minutos y vuelve a probar.', correo);
+        if (porIp.bloqueado(kIp) || porCorreo.bloqueado(kC)) return login(r, 429, 'Demasiados intentos. Espera 15 minutos y vuelve a probar.', correo);
+        // Se reserva el intento antes del hash (asíncrono): las solicitudes simultáneas ya cuentan para el límite.
+        const tIp = porIp.reservar(kIp); porCorreo.reservar(kC);
         const u = await A.verificar(usuarios, correo, f.get('clave'), f.get('codigo'), Date.now(), exigirCodigo);
-        if (!u) { intentos.fallo(kIp); intentos.fallo(kC); return login(r, 401, 'Correo, clave o código incorrectos.', correo); }
-        intentos.limpiar(kC);
+        if (!u) return login(r, 401, 'Correo, clave o código incorrectos.', correo);
+        porIp.devolver(kIp, tIp); porCorreo.limpiar(kC);
         return ir(r, '/admin/', { 'set-cookie': `${nombre}=${A.crearSesion(secreto, u)}; ${atrib}; Max-Age=${A.SESION_MS / 1000}` });
       }
       if (p === '/salir' && q.method === 'POST') {
         if (!mismoOrigen(q)) return fin(r, 403, 'Origen no permitido');
+        const ses = sesion(q);
+        if (ses) revocadas.revocar(ses.sid, ses.exp);
         return ir(r, '/ingresar?salio=1', { 'set-cookie': `${nombre}=; ${atrib}; Max-Age=0` });
       }
       if (p === '/admin' || p.startsWith('/admin/')) {

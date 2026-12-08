@@ -1,0 +1,12 @@
+traversal /..%2fpanel%2fserver.mjs = 403
+traversal /%2e%2e/panel/auth.mjs = 404
+traversal /admin/..%2fauth.mjs = 303
+traversal /admin/../panel/server.mjs = 404
+traversal /ds/..%2f..%2fpackage.json = 403
+login correcto (sin TOTP) status = 303
+cookie reutilizada tras cerrar sesión → /admin/datos.js = 200
+tras 5 fallos ajenos, correo del admin bloqueado = true
+ms por intento de login (PBKDF2 600k) = 104
+500 GET concurrentes /: OK = 500 en 392 ms
+500 GET concurrentes /ds/components.css: OK = 500 en 122 ms
+20 logins fallidos concurrentes: estados = {"401":20} en 488 ms

@@ -354,6 +354,21 @@ await t('sitio: el pie enlaza al panel configurado en panelUrl', async () => {
   assert.equal(await ev(`document.getElementById('acceso-panel').hidden`), false);
   assert.equal(await ev(`document.getElementById('acceso-panel').href`), 'https://canon-del-blanco-panel.onrender.com/admin/');
 });
+await t('SEO técnico: canonical, og:image absoluta, JSON-LD válido, robots.txt y sitemap.xml', async () => {
+  assert.equal(await ev(`document.querySelector('link[rel=canonical]').href`), 'https://canon-del-blanco-web.onrender.com/');
+  assert.match(await ev(`document.querySelector('meta[property="og:image"]').content`), /^https:\/\//);
+  const ld = JSON.parse(await ev(`document.querySelector('script[type="application/ld+json"]').textContent`));
+  assert.equal(ld['@type'], 'LodgingBusiness');
+  assert.equal(ld.address.addressLocality, 'Curacautín');
+  assert.equal(ld.aggregateRating, undefined, 'sin reseñas inventadas');
+  const rb = await fetch(base1 + '/robots.txt');
+  assert.equal(rb.status, 200);
+  assert.match(await rb.text(), /Sitemap: https:\/\/.+\/sitemap\.xml/);
+  const sm = await fetch(base1 + '/sitemap.xml');
+  assert.equal(sm.status, 200);
+  assert.match(sm.headers.get('content-type'), /xml/);
+  assert.match(await sm.text(), /<loc>https:\/\/canon-del-blanco-web\.onrender\.com\/<\/loc>/);
+});
 await load(bp + '/alta', 390, 844, true);
 await t('alta: página sin errores y accesible', async () => { assert.deepEqual(problemas, []); await axe(); });
 let secretoE2E = '';

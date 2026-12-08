@@ -1,0 +1,2 @@
+100 intentos concurrentes contra un mismo correo y una IP: {"401":5,"429":95} · intento 78 (clave correcta): 429
+intento secuencial posterior: 429
