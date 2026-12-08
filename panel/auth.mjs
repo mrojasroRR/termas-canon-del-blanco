@@ -80,26 +80,55 @@ export async function verificar(usuarios, correo, clave, codigo, ahora = Date.no
 }
 
 const firma = (secreto, datos) => createHmac('sha256', secreto).update(datos).digest('base64url');
+// Cada sesión lleva un id aleatorio (sid) para poder revocarla al cerrar sesión (auditoría 2026-12-08, H06).
 export function crearSesion(secreto, correo, ahora = Date.now()) {
-  const datos = Buffer.from(JSON.stringify({ u: correo, exp: ahora + SESION_MS })).toString('base64url');
+  const datos = Buffer.from(JSON.stringify({ u: correo, exp: ahora + SESION_MS, sid: randomBytes(12).toString('base64url') })).toString('base64url');
   return `${datos}.${firma(secreto, datos)}`;
 }
-export function leerSesion(secreto, token, usuarios, ahora = Date.now()) {
+// Devuelve { u, sid, exp } de una sesión válida (firma, vencimiento, usuario vigente y no revocada) o null.
+export function datosSesion(secreto, token, usuarios, ahora = Date.now(), revocadas = null) {
   const [datos, f] = String(token || '').split('.');
   if (!datos || !f || !igual(f, firma(secreto, datos))) return null;
   try {
     const s = JSON.parse(Buffer.from(datos, 'base64url').toString());
-    return s.exp > ahora && usuarios.has(s.u) ? s.u : null;
+    if (!(s.exp > ahora) || !usuarios.has(s.u)) return null;
+    if (revocadas && revocadas.revocada(s.sid, ahora)) return null;
+    return s;
   } catch { return null; }
 }
+export function leerSesion(secreto, token, usuarios, ahora = Date.now(), revocadas = null) {
+  const s = datosSesion(secreto, token, usuarios, ahora, revocadas);
+  return s ? s.u : null;
+}
 
-// Bloqueo tras 5 intentos fallidos en 15 minutos, por clave (IP o correo). En memoria: basta para un solo proceso.
+// Sesiones cerradas antes de vencer. En memoria: un reinicio del servicio las olvida (limitación documentada en ADR-C06);
+// al migrar al backend real, las sesiones viven en la base de datos.
+export function revocaciones() {
+  const m = new Map();
+  const purgar = (ahora) => { for (const [k, exp] of m) if (exp <= ahora) m.delete(k); };
+  return {
+    revocar: (sid, exp, ahora = Date.now()) => { if (!sid) return; purgar(ahora); m.set(sid, exp); },
+    revocada: (sid, ahora = Date.now()) => !!sid && (m.get(sid) || 0) > ahora,
+    get size() { return m.size; },
+  };
+}
+
+// Bloqueo tras `max` intentos en la ventana, por clave (IP o correo). En memoria: basta para un solo proceso.
+// El intento se registra ANTES de verificar la clave (reservar) y se devuelve si resulta correcto (devolver): así las
+// solicitudes simultáneas también cuentan y no pueden saltarse el límite mientras se calcula el hash (auditoría H05).
 export function limitador(max = 5, ventana = 15 * 60 * 1000) {
   const m = new Map();
   const vivos = (k, ahora) => (m.get(k) || []).filter((t) => ahora - t < ventana);
+  const fallo = (k, ahora = Date.now()) => {
+    const v = [...vivos(k, ahora), ahora]; m.delete(k); m.set(k, v); // reinsertar: las claves activas quedan al final y no se descartan primero
+    if (m.size > 5000) m.delete(m.keys().next().value);
+    return ahora;
+  };
   return {
     bloqueado: (k, ahora = Date.now()) => vivos(k, ahora).length >= max,
-    fallo: (k, ahora = Date.now()) => { m.set(k, [...vivos(k, ahora), ahora]); if (m.size > 5000) m.delete(m.keys().next().value); },
+    fallo,
+    reservar: fallo,
+    devolver: (k, t) => { const v = m.get(k); if (!v) return; const i = v.lastIndexOf(t); if (i >= 0) v.splice(i, 1); if (!v.length) m.delete(k); },
     limpiar: (k) => m.delete(k),
   };
 }

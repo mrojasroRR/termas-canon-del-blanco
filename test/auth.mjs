@@ -180,6 +180,41 @@ await t('con código exigido, un usuario sin secreto TOTP no puede entrar', asyn
   s6.close();
 });
 
+// ---- Auditoría 2026-12-08 (ola 0): H05, H06 y H15 ----
+await t('ráfaga simultánea de 100 intentos: como máximo 5 se verifican y la clave correcta en el intento 78 no entra', async () => {
+  const s7 = await levantar(A.leerUsuarios(linea));
+  const claves = Array.from({ length: 100 }, (_, i) => 'mala-clave-' + i);
+  const st = await Promise.all(claves.map((c, i) => ingresar(s7, { correo: 'matias@ejemplo.cl', clave: i === 77 ? CLAVE : c, codigo: i === 77 ? codigo() : '123456' }).then((x) => x.status)));
+  assert.ok(st.filter((x) => x !== 429).length <= 5, JSON.stringify(st.filter((x) => x !== 429)));
+  assert.equal(st[77], 429);
+  s7.close();
+});
+await t('cerrar sesión revoca la cookie: reutilizarla ya no abre el panel', async () => {
+  const s8 = await levantar(A.leerUsuarios(linea));
+  const x = await ingresar(s8, { correo: 'matias@ejemplo.cl', clave: CLAVE, codigo: codigo() });
+  const ck = cookieDe(x);
+  assert.equal((await pedir(s8, '/admin/datos.js', { headers: { cookie: ck } })).status, 200);
+  assert.equal((await pedir(s8, '/salir', { method: 'POST', headers: { cookie: ck } })).status, 303);
+  const y = await pedir(s8, '/admin/datos.js', { headers: { cookie: ck } });
+  assert.equal(y.status, 303);
+  assert.equal(y.headers.get('location'), '/ingresar');
+  s8.close();
+});
+await t('un tercero con otra IP no deja fuera al administrador con 5 intentos fallidos', async () => {
+  const s9 = await levantar(A.leerUsuarios(linea), true);
+  const desde = (ip) => ({ 'x-forwarded-for': ip });
+  for (let i = 0; i < 5; i++) assert.equal((await ingresar(s9, { correo: 'matias@ejemplo.cl', clave: 'mala-clave-larga', codigo: '123456' }, desde('203.0.113.9'))).status, 401);
+  assert.equal((await ingresar(s9, { correo: 'matias@ejemplo.cl', clave: 'mala-clave-larga', codigo: '123456' }, desde('203.0.113.9'))).status, 429);
+  assert.equal((await ingresar(s9, { correo: 'matias@ejemplo.cl', clave: CLAVE, codigo: codigo() }, desde('198.51.100.7'))).status, 303);
+  s9.close();
+});
+await t('por correo hay un tope de 30 intentos fallidos desde cualquier IP', async () => {
+  const s10 = await levantar(A.leerUsuarios(linea), true);
+  for (let i = 0; i < 30; i++) await ingresar(s10, { correo: 'matias@ejemplo.cl', clave: 'mala-clave-larga', codigo: '123456' }, { 'x-forwarded-for': '192.0.2.' + i });
+  assert.equal((await ingresar(s10, { correo: 'matias@ejemplo.cl', clave: CLAVE, codigo: codigo() }, { 'x-forwarded-for': '198.51.100.8' })).status, 429);
+  s10.close();
+});
+
 for (const [e, n] of res) console.log(e, n);
 console.log(`\nLogin: ${res.filter((r) => r[0].startsWith('OK')).length}/${res.length} OK`);
 process.exit(res.some((r) => r[0] === 'FALLA') ? 1 : 0);
