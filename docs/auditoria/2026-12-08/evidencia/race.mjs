@@ -1,0 +1,10 @@
+import { crearPanel } from '../../../../panel/server.mjs';
+import * as A from '../../../../panel/auth.mjs';
+const s=crearPanel({usuarios:A.leerUsuarios('admin@ejemplo.test:clave-prototipo-123'),secreto:'s'.repeat(40),exigirCodigo:false}).listen(0,'127.0.0.1');
+await new Promise(r=>s.on('listening',r)); const B=`http://127.0.0.1:${s.address().port}`;
+const post=(clave)=>fetch(B+'/ingresar',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({correo:'admin@ejemplo.test',clave})}).then(x=>x.status);
+const claves=Array.from({length:100},(_,i)=>'adivina-'+i); claves[77]='clave-prototipo-123';
+const st=await Promise.all(claves.map(post));
+console.log('100 intentos concurrentes contra un mismo correo y una IP:', JSON.stringify(st.reduce((a,c)=>(a[c]=(a[c]||0)+1,a),{})), '· intento 78 (clave correcta):', st[77]);
+console.log('intento secuencial posterior:', await post('otra'));
+s.close();

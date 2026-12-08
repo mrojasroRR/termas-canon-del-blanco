@@ -1,0 +1,25 @@
+Ejecución en contenedor aislado, 2026-12-08 (UTC), Node v22.23.5.
+
+termas-canon-del-blanco @ 5f3f0f7 · npm ci && npm test
+  Contraste: 48/48 OK
+  Motor BI: 25/25 OK
+  Login: 21/21 OK
+  E2E: 74/74 OK (Chrome sin cabeza, axe-core 4.10.3)
+  Total 168/168 · npm audit: found 0 vulnerabilities
+
+motor-reservas-github @ 601cc19 · PostgreSQL 16 local, pnpm 10.28.0
+  pnpm typecheck: 8/8 tareas OK
+  pnpm lint: 5/5 tareas OK
+  pnpm test: shared 10, web 6, audit 8, db 14, api 72 = 110/110 OK
+  pnpm audit --prod: 3 avisos (todos vía apps/web > exceljs, usado solo en /admin/exportar)
+    high     unzipper <=0.12.3  Zip Slip (GHSA) · exceljs>unzipper
+    moderate uuid <11.1.1       bounds check     · exceljs>uuid
+    moderate glob <=14.0.5      ignore bypass    · exceljs>archiver>archiver-utils>glob
+
+Producción (solo lectura, navegador integrado del equipo de Matías, 2026-12-08):
+  https://canon-del-blanco-web.onrender.com/  200, h2, br, HTML 4,7 KB transferido, respuesta en ~445 ms, load ~2,2 s
+    CSP estricta y HSTS presentes en /config.js
+    /robots.txt 404 · /sitemap.xml 404 · sin canonical · sin JSON-LD · og:image relativa
+  https://canon-del-blanco-panel.onrender.com/admin/datos.js  sin sesión:
+    primero 503 "Render - Application loading" (servicio suspendido, plan gratuito),
+    luego de 10–20 s redirige a /ingresar; el formulario pide solo correo y clave (EXIGIR_CODIGO=no).
