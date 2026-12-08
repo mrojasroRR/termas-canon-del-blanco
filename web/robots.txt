@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /design-system.html
+
+Sitemap: https://canon-del-blanco-web.onrender.com/sitemap.xml
