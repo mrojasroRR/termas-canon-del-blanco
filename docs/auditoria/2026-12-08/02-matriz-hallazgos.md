@@ -2,6 +2,8 @@
 
 Auditoría del 08-dic-2026. Generada desde `evidencia/hallazgos.py` (también en `matriz-hallazgos.csv`, separador `;`, abre en Excel).
 
+**Estado tras la ola 0 (08-dic-2026, rama `claude/project-thread-soh3vg`):** H05 corregido en código, falta activar el segundo factor en Render; H06 corregido (revocación en memoria); H14 corregido (publicar al desplegar); H15 corregido. El resto sigue abierto.
+
 P0: impide operar o compromete la seguridad. P1: resolver antes del lanzamiento. P2: eficiencia y conversión. P3: evolución futura.
 
 | ID | Prio | Dimensión | Problema | Complejidad |

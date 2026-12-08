@@ -15,7 +15,10 @@ log('login correcto (sin TOTP) status',r.status);
 await fetch(B+'/salir',{method:'POST',redirect:'manual',headers:{cookie:ck}});
 r=await fetch(B+'/admin/datos.js',{redirect:'manual',headers:{cookie:ck}}); log('cookie reutilizada tras cerrar sesión → /admin/datos.js',r.status);
 // 3 lockout del administrador legítimo por terceros (otra IP simulada no aplica en dev: misma IP) -> usar limitador directo
-const lim=A.limitador(); for(let i=0;i<5;i++) lim.fallo('c:admin@ejemplo.test'); log('tras 5 fallos ajenos, correo del admin bloqueado', lim.bloqueado('c:admin@ejemplo.test'));
+{ const sp=crearPanel({usuarios:A.leerUsuarios('admin@ejemplo.test:clave-prototipo-123'),secreto:SECRETO,produccion:true,exigirCodigo:false}).listen(0,'127.0.0.1'); await new Promise(r=>sp.on('listening',r));
+  const P=`http://127.0.0.1:${sp.address().port}`; const pp=(clave,ip)=>fetch(P+'/ingresar',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-for':ip},body:new URLSearchParams({correo:'admin@ejemplo.test',clave})}).then(x=>x.status);
+  for(let i=0;i<5;i++) await pp('mala-clave-1','203.0.113.9');
+  log('tras 5 fallos desde otra IP, el admin entra desde la suya (303 = entra, 429 = bloqueado)', await pp('clave-prototipo-123','198.51.100.7')); sp.close(); }
 // 4 costo CPU de un intento de login
 let t0=performance.now(); await A.hashClave('x','AAAAAAAAAAAAAAAAAAAAAA'); log('ms por intento de login (PBKDF2 600k)', Math.round(performance.now()-t0));
 // 5 carga: 500 GET concurrentes a / y /admin (sin sesión)

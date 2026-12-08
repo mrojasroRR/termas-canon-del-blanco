@@ -68,17 +68,24 @@ Precios de Render consultados el 08-dic-2026 en render.com/pricing. Transbank y 
 
 Plazos indicativos, sujetos a la afiliación Transbank y a la entrega de datos del cliente, que no dependen del desarrollo.
 
-## 5. Comparativo antes y después
+## 5. Comparativo antes y después (ola 0, autorizada el 08-dic-2026)
 
-**Aún no hay "después":** el protocolo exige tu autorización antes de modificar la plataforma, y esta auditoría no cambió código. Cuando apruebes la ola 0 se rellena esta tabla con las mismas pruebas.
+Mismas pruebas antes y después; salidas en `evidencia/salida-*.txt` (antes) y `evidencia/salida-*-despues.txt` (después).
 
-| Indicador | Antes (medido) | Después |
+| Indicador | Antes | Después |
 | --- | --- | --- |
-| Intentos de login aceptados en ráfaga concurrente | 100 de 100 procesados; clave correcta en el intento 78 entra | pendiente |
-| Cookie tras cerrar sesión | Sigue abriendo el panel (200) | pendiente |
-| robots.txt / sitemap.xml | 404 / 404 | pendiente |
-| Pruebas automáticas | 168/168 (sitio) · 110/110 (motor) | pendiente |
-| Madurez Seguridad / Marketing | 50 % / 8 % | pendiente |
+| Ráfaga de 100 intentos de login simultáneos | 100 procesados; la clave correcta en el intento 78 entra | 5 verificados, 95 reciben 429; el intento 78 no entra |
+| Cookie tras cerrar sesión | Sigue abriendo el panel (200) | Revocada: 303 a /ingresar |
+| Administrador tras 5 fallos de un tercero desde otra IP | Bloqueado 15 min | Entra (límite por IP 5; tope por correo 30 desde cualquier IP) |
+| robots.txt / sitemap.xml | 404 / 404 | 200 / 200 (en el repo; se publican al desplegar) |
+| Canonical, og:image absoluta, JSON-LD | No / relativa / 0 bloques | Sí / absoluta / LodgingBusiness sin reseñas ni precios |
+| Pruebas automáticas del sitio | 168/168 | 173/173 (+4 de login, +1 de SEO) |
+| Madurez Seguridad | 50 % (4/8) | **75 %** (6/8: bloqueo efectivo y revocación) |
+| Madurez Marketing digital | 8 % (0,5/6) | **33 %** (2/6: metadatos y SEO técnico completos) |
+| Checklist de producción | 7/30 (23 %) | **9/30 (30 %)**: ítems 23 y 24 |
+| Dictamen | NO GO / CONDITIONAL GO | Sin cambio: la ola 0 no toca H01–H04 |
+
+Pendiente de H05: activar el segundo factor en producción (`EXIGIR_CODIGO=si` en Render y administradores creados en `/alta`). Es un cambio de configuración de producción que debe hacer o autorizar Matías. La revocación vive en memoria: si el servicio se reinicia, una cookie revocada vuelve a valer hasta su vencimiento (máximo 8 h); se resuelve con sesiones en base de datos (H01).
 
 ## 6. Checklist de preparación para producción (30 ítems)
 
@@ -106,8 +113,8 @@ Plazos indicativos, sujetos a la afiliación Transbank y a la entrega de datos d
 | 20 | Cancelación y reembolso operables desde el panel | ✗ |
 | 21 | Reservas manuales y bloqueos por mantención | ✗ |
 | 22 | MFA obligatorio para el personal | ✗ |
-| 23 | Bloqueo de fuerza bruta efectivo | ✗ |
-| 24 | Revocación de sesiones | ✗ |
+| 23 | Bloqueo de fuerza bruta efectivo | ✓ (ola 0) |
+| 24 | Revocación de sesiones | ✓ (ola 0, en memoria) |
 | 25 | Registro de auditoría en servidor, solo inserción | ✗ |
 | 26 | Ambiente staging separado | ✗ |
 | 27 | Monitoreo y alertas de caída | ✗ |
@@ -115,7 +122,7 @@ Plazos indicativos, sujetos a la afiliación Transbank y a la entrega de datos d
 | 29 | Dominio propio con TLS | ✗ |
 | 30 | Medición de embudo con consentimiento | ✗ |
 
-Cumplidos: **7 de 30**.
+Cumplidos: **9 de 30** tras la ola 0 (antes 7).
 
 ## 7. Dictamen
 

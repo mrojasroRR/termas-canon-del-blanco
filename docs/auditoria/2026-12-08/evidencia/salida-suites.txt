@@ -23,3 +23,5 @@ Producción (solo lectura, navegador integrado del equipo de Matías, 2026-12-08
   https://canon-del-blanco-panel.onrender.com/admin/datos.js  sin sesión:
     primero 503 "Render - Application loading" (servicio suspendido, plan gratuito),
     luego de 10–20 s redirige a /ingresar; el formulario pide solo correo y clave (EXIGIR_CODIGO=no).
+
+Después de la ola 0 (misma rama): Contraste 48/48 · Motor BI 25/25 · Login 25/25 · E2E 75/75 = 173/173
