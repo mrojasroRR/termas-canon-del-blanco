@@ -44,6 +44,13 @@ window.CDB_CONFIG = {
     PILETA: { grupo: 'Termas por el día', nombre: 'Pileta termal', dia: true, horario: true, max: 6, unidades: 8, precios: [
       { p: 2, monto: 70000, t: 'Pareja' }, { p: [3, 6], monto: 24000, pp: true, t: 'Por adulto, 3 a 6 personas' }] },
 
+    // Playas Cordilleranas: catálogo V3.1 (dic-2026). Precios cargados por decisión de Matías (09-dic-2026),
+    // POR VALIDAR con Cristian Parra. Capacidad y horario no están en el catálogo: 'max' 10 por reserva es provisorio.
+    // nino: precio por niño menor de 'edad' años. La regla «3 niños = 1 adulto» del catálogo queda por aclarar.
+    PLAYAS: { grupo: 'Lagunas por el día', nombre: 'Playas Cordilleranas', dia: true, max: 10, porValidar: true,
+      nino: { monto: 4000, edad: 10 }, precios: [
+      { p: [1, 10], monto: 7000, pp: true, t: 'Entrada por adulto' }] },
+
     // ---------- Alojamiento (incluye termas todos los días) ----------
     LODGE: { grupo: 'Alojamiento con termas', nombre: 'Habitación del lodge', max: 3, unidades: 5, precios: [
       { p: 1, n: 1, monto: 95000, t: 'Single · 1 noche' }, { p: 1, n: 2, monto: 160000, t: 'Single · 2 noches' },

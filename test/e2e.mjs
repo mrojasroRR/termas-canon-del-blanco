@@ -154,6 +154,10 @@ await t('precios: lodge doble 2 noches = $210.000 , 3 noches con noche extra y c
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.LODGE,2,3,0).monto`), 290000); // noche extra = 80.000
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.VACA_FUDRE,4,1,0).monto`), 96000);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB_SENALADA,2,1,0).monto`), 86000);
+  // Playas Cordilleranas (catálogo V3.1, por validar): $7.000 por adulto y $4.000 por niño menor de 10.
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.PLAYAS,2,1,0).monto`), 14000);
+  assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.PLAYAS,3,1,1).monto`), 18000);
+  assert.equal(await ev(`[...document.querySelectorAll('#tipo option')].some(o=>o.value==='PLAYAS'&&o.textContent==='Playas Cordilleranas')`), true);
   assert.equal(await ev(`Precios.cotizar(CDB_CONFIG.productos.CAB4,1,1,0)`), null);
 });
 await t('precios corregidos: cabaña para 4 proporcional y camping coherente', async () => {
