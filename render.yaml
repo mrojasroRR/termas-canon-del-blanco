@@ -7,7 +7,7 @@ services:
     runtime: static
     staticPublishPath: ./web
     domains: # ADR-C07: Render agrega www y lo redirige a la raíz; emite el certificado al verificar el DNS
-      - canondelblanco.cl
+      - xn--caondelblanco-jkb.cl # cañondelblanco.cl. canondelblanco.cl vuelve cuando Cristian recupere su acceso en NIC Chile
     headers:
       - path: /*
         name: Strict-Transport-Security # HTTPS obligatorio por 1 año (sin preload: es difícil de revertir)

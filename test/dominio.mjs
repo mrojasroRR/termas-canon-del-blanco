@@ -4,13 +4,17 @@ import { readFileSync } from 'node:fs';
 import { leerZona, txt } from '../tools/zona.mjs';
 
 const leer = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const { origen, registros } = leerZona(leer('docs/dominio/canondelblanco.cl.zone'));
 const render = leer('render.yaml');
+// El dominio publicado es el primero de `domains` en render.yaml; su zona vive en docs/dominio/<dominio>.zone.
+const DOMINIO = render.match(/domains:[^\n]*\n\s+- ([a-z0-9.-]+)/)[1];
+const { origen, registros } = leerZona(leer(`docs/dominio/${DOMINIO}.zone`));
+const esc = DOMINIO.replace(/\./g, '\\.');
 const de = (nombre, tipo) => registros.filter((r) => r.nombre === nombre && (!tipo || r.tipo === tipo));
 const res = [];
 const t = (n, fn) => { try { fn(); res.push(['OK   ', n]); } catch (e) { res.push(['FALLA', n + ' → ' + String(e.message).split('\n')[0]]); } };
 
-t('zona de canondelblanco.cl', () => assert.equal(origen, 'canondelblanco.cl.'));
+t(`zona de ${DOMINIO} y render.yaml coinciden`, () => assert.equal(origen, DOMINIO + '.'));
+t('la zona de canondelblanco.cl (pendiente) es válida', () => assert.equal(leerZona(leer('docs/dominio/canondelblanco.cl.zone')).origen, 'canondelblanco.cl.'));
 t('raíz con A al balanceador de Render y sin AAAA', () => {
   assert.deepEqual(de(origen, 'A').map((r) => r.valor), ['216.24.57.1']);
   assert.equal(registros.filter((r) => r.tipo === 'AAAA').length, 0);
@@ -39,14 +43,14 @@ t('sin correo, el dominio queda bloqueado (MX nulo, SPF -all, DMARC reject)', ()
   assert.match(txt(de('_dmarc.' + origen, 'TXT')[0].valor), /p=reject/);
 });
 t('render.yaml declara el dominio y HSTS en el sitio', () => {
-  assert.match(render, /domains:[^\n]*\n\s+- canondelblanco\.cl\n/);
   assert.match(render, /name: Strict-Transport-Security[^\n]*\n\s+value: max-age=31536000; includeSubDomains\n/);
   assert.doesNotMatch(render, /value: [^\n]*preload/);
 });
 t('el sitio declara el dominio en canonical, sitemap y robots', () => {
-  assert.match(leer('web/index.html'), /<link rel="canonical" href="https:\/\/canondelblanco\.cl\/">/);
-  assert.match(leer('web/sitemap.xml'), /<loc>https:\/\/canondelblanco\.cl\/<\/loc>/);
-  assert.match(leer('web/robots.txt'), /Sitemap: https:\/\/canondelblanco\.cl\/sitemap\.xml/);
+  assert.match(leer('web/index.html'), new RegExp(`<link rel="canonical" href="https://${esc}/">`));
+  assert.match(leer('web/sitemap.xml'), new RegExp(`<loc>https://${esc}/</loc>`));
+  assert.match(leer('web/robots.txt'), new RegExp(`Sitemap: https://${esc}/sitemap\\.xml`));
+  assert.match(leer('web/config.js'), new RegExp(`sitioUrl: 'https://${esc}'`));
 });
 
 for (const [e, n] of res) console.log(e, n);

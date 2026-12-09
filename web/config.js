@@ -10,7 +10,7 @@ window.CDB_CONFIG = {
   whatsapp: '56976684925',
   whatsappVisible: '+56 9 7668 4925',
   instagram: 'canondelblanco',
-  sitioUrl: 'https://canondelblanco.cl', // sitio público (Render Static con dominio propio; DNS en Cloudflare); destino de "Ver sitio de clientes" en el panel
+  sitioUrl: 'https://xn--caondelblanco-jkb.cl', // sitio público (Render Static con dominio propio; DNS en Cloudflare); destino de "Ver sitio de clientes" en el panel
   panelUrl: 'https://canon-del-blanco-panel.onrender.com', // Centro de Dirección con login (ADR-C06). Vacío = sin enlace en el pie
   apiUrl: '', // URL del motor (contrato en docs/02-design-system.md §10). Vacío = solicitud por WhatsApp
   fuentePrecios: 'Catálogo 2025',
