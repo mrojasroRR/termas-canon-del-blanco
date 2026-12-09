@@ -1,11 +1,12 @@
-// Verifica en vivo canondelblanco.cl después del cambio de DNS (ADR-C07): delegación a Cloudflare,
+// Verifica en vivo el dominio del sitio después del cambio de DNS (ADR-C07): delegación a Cloudflare,
 // DNSSEC, registros de la zona, HTTPS con certificado válido, HSTS y redirecciones.
-// Uso: npm run verificar:dominio   (necesita internet; no corre en CI)
+// Uso: npm run verificar:dominio [-- dominio]   (por defecto el primero de render.yaml; necesita internet; no corre en CI)
 import { readFileSync } from 'node:fs';
 import { leerZona, txt } from './zona.mjs';
 
-const DOMINIO = 'canondelblanco.cl';
-const zona = leerZona(readFileSync(new URL('../docs/dominio/canondelblanco.cl.zone', import.meta.url), 'utf8'));
+const render = readFileSync(new URL('../render.yaml', import.meta.url), 'utf8');
+const DOMINIO = process.argv[2] || render.match(/domains:[^\n]*\n\s+- ([a-z0-9.-]+)/)[1];
+const zona = leerZona(readFileSync(new URL(`../docs/dominio/${DOMINIO}.zone`, import.meta.url), 'utf8'));
 const TIPOS = { A: 1, NS: 2, CNAME: 5, MX: 15, TXT: 16, AAAA: 28, CAA: 257 };
 
 async function dns(nombre, tipo) {
@@ -42,11 +43,11 @@ for (const tipo of ['A', 'CNAME', 'CAA', 'MX', 'TXT']) {
     });
   }
 }
-await t('https://canondelblanco.cl responde 200 con certificado válido y HSTS', async () => {
+await t(`https://${DOMINIO} responde 200 con certificado válido y HSTS`, async () => {
   const r = await fetch(`https://${DOMINIO}/`, { redirect: 'manual' });
   exigir(r.status === 200, `estado ${r.status}`);
   exigir(/max-age=\d{7,}/.test(r.headers.get('strict-transport-security') || ''), 'falta Strict-Transport-Security');
-  exigir((await r.text()).includes('<link rel="canonical" href="https://canondelblanco.cl/">'), 'canonical no apunta al dominio (¿PR del dominio sin fusionar?)');
+  exigir((await r.text()).includes(`<link rel="canonical" href="https://${DOMINIO}/">`), 'canonical no apunta al dominio (¿PR del dominio sin fusionar?)');
 });
 await t('http:// redirige a https://', async () => {
   const r = await fetch(`http://${DOMINIO}/`, { redirect: 'manual' });

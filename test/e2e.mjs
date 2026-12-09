@@ -268,7 +268,7 @@ await t('admin: es de Cañón del Blanco y declara lo real y lo sintético, con 
   assert.equal(await ev(`document.querySelector('meta[name=robots]').content`), 'noindex, nofollow');
 });
 await t('admin: botón al sitio de clientes en otra pestaña', async () => {
-  assert.equal(await ev(`document.querySelector('#ver-sitio').href`), 'https://canondelblanco.cl/');
+  assert.equal(await ev(`document.querySelector('#ver-sitio').href`), 'https://xn--caondelblanco-jkb.cl/');
   assert.equal(await ev(`document.querySelector('#ver-sitio').target`), '_blank');
 });
 for (const [v, titulo] of Object.entries(vistas)) {
@@ -355,7 +355,7 @@ await t('sitio: el pie enlaza al panel configurado en panelUrl', async () => {
   assert.equal(await ev(`document.getElementById('acceso-panel').href`), 'https://canon-del-blanco-panel.onrender.com/admin/');
 });
 await t('SEO técnico: canonical, og:image absoluta, JSON-LD válido, robots.txt y sitemap.xml', async () => {
-  assert.equal(await ev(`document.querySelector('link[rel=canonical]').href`), 'https://canondelblanco.cl/');
+  assert.equal(await ev(`document.querySelector('link[rel=canonical]').href`), 'https://xn--caondelblanco-jkb.cl/');
   assert.match(await ev(`document.querySelector('meta[property="og:image"]').content`), /^https:\/\//);
   const ld = JSON.parse(await ev(`document.querySelector('script[type="application/ld+json"]').textContent`));
   assert.equal(ld['@type'], 'LodgingBusiness');
@@ -367,7 +367,7 @@ await t('SEO técnico: canonical, og:image absoluta, JSON-LD válido, robots.txt
   const sm = await fetch(base1 + '/sitemap.xml');
   assert.equal(sm.status, 200);
   assert.match(sm.headers.get('content-type'), /xml/);
-  assert.match(await sm.text(), /<loc>https:\/\/canondelblanco\.cl\/<\/loc>/);
+  assert.match(await sm.text(), /<loc>https:\/\/xn--caondelblanco-jkb\.cl\/<\/loc>/);
 });
 await load(bp + '/alta', 390, 844, true);
 await t('alta: página sin errores y accesible', async () => { assert.deepEqual(problemas, []); await axe(); });

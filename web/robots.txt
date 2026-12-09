@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /design-system.html
 
-Sitemap: https://canondelblanco.cl/sitemap.xml
+Sitemap: https://xn--caondelblanco-jkb.cl/sitemap.xml

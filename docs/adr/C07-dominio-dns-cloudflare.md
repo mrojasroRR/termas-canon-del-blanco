@@ -23,3 +23,10 @@ canondelblanco.cl está inscrito en NIC Chile a nombre de Cristian Parra (vence 
 - Cristian mantiene la titularidad y el acceso a NIC Chile. Para cambiar DNS hace falta la cuenta de Cloudflare: conviene que sea de Cañón del Blanco, con Matías como administrador.
 - `npm run verificar:dominio` comprueba el resultado en vivo (delegación, DNSSEC, registros, HTTPS, HSTS y redirecciones).
 - Si más adelante se activa el proxy de Cloudflare, la raíz debe pasar a CNAME al servicio de Render y el modo SSL debe quedar en Full (strict).
+
+## Enmienda (09-dic-2026): se publica primero en cañondelblanco.cl
+
+canondelblanco.cl lo administra una cuenta de NIC Chile de Cristian a la que hoy no hay acceso. Matías pagó cañondelblanco.cl (`xn--caondelblanco-jkb.cl`, con ñ, a nombre de Horreos Araucanía SpA, vence el 09-dic-2027) y decidió publicar el sitio ahí mientras tanto.
+- Zona en Cloudflare con los mismos registros: `docs/dominio/xn--caondelblanco-jkb.cl.zone`. Servidores de nombre cambiados en NIC Chile el 09-dic-2026.
+- `render.yaml` declara solo `xn--caondelblanco-jkb.cl`, para no pasar los 2 dominios incluidos en el plan Hobby. Las URL del sitio usan la forma punycode, que es la que exigen sitemap y canonical; el navegador la muestra con ñ.
+- Cuando Cristian recupere el acceso, se cambia el DNS de canondelblanco.cl, este vuelve a ser el dominio principal y cañondelblanco.cl redirige a él.
