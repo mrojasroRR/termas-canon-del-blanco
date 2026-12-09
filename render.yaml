@@ -6,8 +6,9 @@ services:
     name: canon-del-blanco-web
     runtime: static
     staticPublishPath: ./web
-    domains: # ADR-C07: Render agrega www y lo redirige a la raíz; emite el certificado al verificar el DNS
-      - xn--caondelblanco-jkb.cl # cañondelblanco.cl. canondelblanco.cl vuelve cuando Cristian recupere su acceso en NIC Chile
+    # ADR-C07: cañondelblanco.cl (xn--caondelblanco-jkb.cl) lo atiende por ahora el motor de reservas
+    # (motor-canon-del-blanco-omsk, en mrojasroRR/motor-reservas-github), que muestra la portada
+    # «Muy pronto» con clave hasta el lanzamiento. Este sitio sigue en canon-del-blanco-web.onrender.com.
     headers:
       - path: /*
         name: Strict-Transport-Security # HTTPS obligatorio por 1 año (sin preload: es difícil de revertir)

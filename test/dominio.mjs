@@ -5,24 +5,26 @@ import { leerZona, txt } from '../tools/zona.mjs';
 
 const leer = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const render = leer('render.yaml');
-// El dominio publicado es el primero de `domains` en render.yaml; su zona vive en docs/dominio/<dominio>.zone.
-const DOMINIO = render.match(/domains:[^\n]*\n\s+- ([a-z0-9.-]+)/)[1];
+// Dominio publicado (cañondelblanco.cl); su zona vive en docs/dominio/<dominio>.zone. Mientras no se lance,
+// lo atiende el motor de reservas (portada «Muy pronto»), no el sitio estático de render.yaml (ADR-C07).
+const DOMINIO = 'xn--caondelblanco-jkb.cl';
+const MOTOR = 'motor-canon-del-blanco-omsk';
 const { origen, registros } = leerZona(leer(`docs/dominio/${DOMINIO}.zone`));
 const esc = DOMINIO.replace(/\./g, '\\.');
 const de = (nombre, tipo) => registros.filter((r) => r.nombre === nombre && (!tipo || r.tipo === tipo));
 const res = [];
 const t = (n, fn) => { try { fn(); res.push(['OK   ', n]); } catch (e) { res.push(['FALLA', n + ' → ' + String(e.message).split('\n')[0]]); } };
 
-t(`zona de ${DOMINIO} y render.yaml coinciden`, () => assert.equal(origen, DOMINIO + '.'));
+t(`zona de ${DOMINIO} coincide con su archivo`, () => assert.equal(origen, DOMINIO + '.'));
+t('render.yaml no declara el dominio en el sitio estático (lo atiende el motor)', () => assert.doesNotMatch(render, /^\s+domains:/m));
 t('la zona de canondelblanco.cl (pendiente) es válida', () => assert.equal(leerZona(leer('docs/dominio/canondelblanco.cl.zone')).origen, 'canondelblanco.cl.'));
 t('raíz con A al balanceador de Render y sin AAAA', () => {
   assert.deepEqual(de(origen, 'A').map((r) => r.valor), ['216.24.57.1']);
   assert.equal(registros.filter((r) => r.tipo === 'AAAA').length, 0);
 });
-t('www apunta al servicio estático declarado en render.yaml', () => {
+t('www apunta al motor de reservas', () => {
   const [cname] = de('www.' + origen, 'CNAME');
-  const servicio = cname.valor.replace(/\.onrender\.com\.$/, '');
-  assert.match(render, new RegExp(`name: ${servicio}\\n\\s+runtime: static`));
+  assert.equal(cname.valor, `${MOTOR}.onrender.com.`);
 });
 t('un CNAME no convive con otros registros del mismo nombre', () => {
   for (const c of registros.filter((r) => r.tipo === 'CNAME')) assert.equal(de(c.nombre).length, 1, c.nombre);
@@ -42,7 +44,7 @@ t('sin correo, el dominio queda bloqueado (MX nulo, SPF -all, DMARC reject)', ()
   assert.ok(de(origen, 'TXT').some((r) => txt(r.valor) === 'v=spf1 -all'));
   assert.match(txt(de('_dmarc.' + origen, 'TXT')[0].valor), /p=reject/);
 });
-t('render.yaml declara el dominio y HSTS en el sitio', () => {
+t('render.yaml declara HSTS en el sitio', () => {
   assert.match(render, /name: Strict-Transport-Security[^\n]*\n\s+value: max-age=31536000; includeSubDomains\n/);
   assert.doesNotMatch(render, /value: [^\n]*preload/);
 });
