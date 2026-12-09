@@ -9,12 +9,15 @@
   function enRango(v, r) { return Array.isArray(r) ? v >= r[0] && v <= r[1] : v === r; }
   function monto(r, personas) { return r.pp ? r.monto * personas : r.monto; }
   function base(prod, personas, noches, ninos) {
-    if (!prod || ninos > 0) return null; // el catálogo pide consultar tarifas con niños
+    if (!prod) return null;
+    // Con niños se consulta, salvo productos con precio de niño publicado (Playas Cordilleranas).
+    if (ninos > 0 && !(prod.dia && prod.nino)) return null;
+    var extraNinos = ninos > 0 ? ninos * prod.nino.monto : 0;
     var porN = {}; // reglas que aplican a estas personas, por número de noches
     for (var i = 0; i < prod.precios.length; i++) {
       var r = prod.precios[i];
       if (!enRango(personas, r.p)) continue;
-      if (prod.dia) return { monto: monto(r, personas), regla: r };
+      if (prod.dia) return { monto: monto(r, personas - ninos) + extraNinos, regla: r };
       if (r.n === noches) return { monto: monto(r, personas), regla: r };
       if (!porN[r.n]) porN[r.n] = r;
     }
