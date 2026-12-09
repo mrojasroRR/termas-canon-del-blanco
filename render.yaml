@@ -6,7 +6,12 @@ services:
     name: canon-del-blanco-web
     runtime: static
     staticPublishPath: ./web
+    domains: # ADR-C07: Render agrega www y lo redirige a la raíz; emite el certificado al verificar el DNS
+      - canondelblanco.cl
     headers:
+      - path: /*
+        name: Strict-Transport-Security # HTTPS obligatorio por 1 año (sin preload: es difícil de revertir)
+        value: max-age=31536000; includeSubDomains
       - path: /*
         name: X-Frame-Options
         value: DENY
