@@ -8,7 +8,7 @@ $TTL 300
 ; Raíz con registro A al balanceador de Render (https://render.com/docs/configure-other-dns).
 ; Se usa A y no CNAME para que la raíz pueda llevar CAA, MX y TXT junto a él.
 @                IN A      216.24.57.1
-www              IN CNAME  canon-del-blanco-web.onrender.com.
+www              IN CNAME  motor-canon-del-blanco-omsk.onrender.com.
 ; Sin registros AAAA: Render no usa IPv6.
 
 ; --- Certificados: solo las autoridades que usa Render ---

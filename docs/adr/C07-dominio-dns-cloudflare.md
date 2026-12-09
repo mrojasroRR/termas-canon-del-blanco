@@ -30,3 +30,10 @@ canondelblanco.cl lo administra una cuenta de NIC Chile de Cristian a la que hoy
 - Zona en Cloudflare con los mismos registros: `docs/dominio/xn--caondelblanco-jkb.cl.zone`. Servidores de nombre cambiados en NIC Chile el 09-dic-2026.
 - `render.yaml` declara solo `xn--caondelblanco-jkb.cl`, para no pasar los 2 dominios incluidos en el plan Hobby. Las URL del sitio usan la forma punycode, que es la que exigen sitemap y canonical; el navegador la muestra con ñ.
 - Cuando Cristian recupere el acceso, se cambia el DNS de canondelblanco.cl, este vuelve a ser el dominio principal y cañondelblanco.cl redirige a él.
+
+## Enmienda (09-dic-2026): el dominio muestra el motor con clave hasta el lanzamiento
+
+Matías decidió que cañondelblanco.cl no muestre el sitio informativo mientras no esté el pago en línea. El dominio pasa al motor de reservas (`motor-canon-del-blanco-omsk`, Blueprint `deploy/render-canon-del-blanco.yaml` de mrojasroRR/motor-reservas-github), que muestra la portada «Muy pronto» con clave (`SITE_PASSWORD`).
+- `render.yaml` ya no declara `domains` en `canon-del-blanco-web`; el sitio sigue en canon-del-blanco-web.onrender.com.
+- En la zona, `www` pasa a CNAME `motor-canon-del-blanco-omsk.onrender.com`; la raíz sigue con A 216.24.57.1.
+- Para volver atrás: devolver `domains` a este `render.yaml`, quitarlo del Blueprint del motor y restaurar el CNAME de `www`.
