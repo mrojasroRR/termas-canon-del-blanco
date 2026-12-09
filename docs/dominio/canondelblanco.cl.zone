@@ -1,0 +1,26 @@
+; Zona DNS de canondelblanco.cl para importar en Cloudflare (DNS > Records > Import and Export).
+; ADR-C07. Al importar, NO marcar "Proxy imported DNS records": todo queda "DNS only" (nube gris).
+; Cloudflare agrega los registros NS y SOA propios; no se incluyen aquí.
+$ORIGIN canondelblanco.cl.
+$TTL 300
+
+; --- Sitio público (Render, servicio canon-del-blanco-web) ---
+; Raíz con registro A al balanceador de Render (https://render.com/docs/configure-other-dns).
+; Se usa A y no CNAME para que la raíz pueda llevar CAA, MX y TXT junto a él.
+@                IN A      216.24.57.1
+www              IN CNAME  canon-del-blanco-web.onrender.com.
+; Sin registros AAAA: Render no usa IPv6.
+
+; --- Certificados: solo las autoridades que usa Render ---
+@                IN CAA    0 issue "letsencrypt.org"
+@                IN CAA    0 issue "pki.goog"
+@                IN CAA    0 issuewild ";"
+
+; --- Correo: BLOQUEADO mientras no exista correo @canondelblanco.cl ---
+; Impide que alguien envíe correos falsos a nombre del dominio.
+; Al contratar Google Workspace o Zoho, REEMPLAZAR estas cuatro líneas por las del proveedor
+; (MX, SPF con su include, DKIM y DMARC p=none para partir). Ver docs/dominio/README.md.
+@                IN MX     0 .
+@                IN TXT    "v=spf1 -all"
+_dmarc           IN TXT    "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
+*._domainkey     IN TXT    "v=DKIM1; p="
